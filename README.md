@@ -2,13 +2,13 @@
 
 Ferramenta para cinema que compara dois takes do mesmo plano e aponta o que mudou entre eles: um objeto que apareceu ou sumiu, um figurino com outra cor, a luz diferente, a câmera fora da marca. Roda inteira no navegador, sem enviar as imagens para nenhum servidor.
 
-**[Abrir a ferramenta](https://anac-borba.github.io/continuidade/)**
+**[Abrir a ferramenta](https://anac-borba.github.io/Comparador-de-Continuidade/)**
 
 ![Tela da ferramenta de continuidade](docs/tela.png)
 
 ## O que ela encontra
 
-No exemplo incluído, gerado na [Previs 3D](https://github.com/anac-borba/previs-3d), o take 2 tem quatro erros, e a ferramenta encontra todos:
+No exemplo incluído, gerado na [Previs 3D](https://github.com/anac-borba/previs), o take 2 tem quatro erros, e a ferramenta encontra todos:
 
 | Mudança no take 2 | Como aparece |
 | --- | --- |
