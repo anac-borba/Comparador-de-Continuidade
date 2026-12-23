@@ -21,6 +21,11 @@ In the included example, made with [Previs 3D](https://github.com/anac-borba/Pre
 
 ## How it works
 
+```mermaid
+flowchart LR
+  t1["Take 1"] & t2["Take 2"] --> lab["Downscale and Lab"] --> al["Alignment<br/>by edges"] --> glob["Global difference<br/>exposure and color"] --> loc["Local difference<br/>ΔE by region"] --> cls["Classification<br/>appeared, gone, color"]
+```
+
 The algorithm is in [`continuidade.js`](continuidade.js), with no libraries:
 
 1. **Downscaling and Lab.** Both images are reduced to 480 px wide and converted to the Lab color space, where distances match human perception more closely.
