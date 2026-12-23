@@ -2,6 +2,14 @@
 
 Todas as versões do projeto, da mais nova para a mais antiga.
 
+## 2.0.0 — 2026-12-23
+
+- Compara takes em vídeo: escolha o quadro de cada take ou varra os dois vídeos em 8 pontos e veja onde estão as diferenças.
+- Precisão medida num conjunto sintético de 300 pares com mudanças conhecidas: 94% das mudanças encontradas e 86% dos apontamentos corretos (`npm run sintetico`).
+- Salva os dois takes e as diferenças no projeto Lumière e usa quadros salvos pelas outras ferramentas como take.
+- Interface em português e inglês, modo claro e escuro, funciona offline.
+- Código em TypeScript; teste de ponta a ponta com dois vídeos.
+
 ## 1.0.0 — 22/12/2026
 
 Primeira versão estável.

@@ -3,76 +3,51 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Continuidade · Ana Clara Alcântara</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#0d0e11;--painel:#15171c;--linha:#262a33;--texto:#e8e6e1;--fraco:#8b8f99;--acento:#e9b44c;--alta:#e0614f;--media:#e9b44c;--baixa:#7fa6d9;--mono:'JetBrains Mono',monospace}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--texto);font:14px/1.5 Inter,system-ui,sans-serif}
-header{display:flex;align-items:baseline;gap:14px;padding:14px 20px;border-bottom:1px solid var(--linha)}
-header h1{margin:0;font-size:17px;font-weight:600}
-header span{color:var(--fraco);font-size:13px}
-button{font:inherit;color:var(--texto);background:#1d2027;border:1px solid var(--linha);border-radius:6px;padding:6px 11px;cursor:pointer}
-button:hover{border-color:#3b4150}
-button.ativo{border-color:var(--acento);color:var(--acento)}
-button.primario{background:var(--acento);color:#16130b;border-color:var(--acento);font-weight:600}
-main{display:grid;grid-template-columns:1fr 340px;min-height:calc(100vh - 52px)}
-.palco{padding:18px 20px;min-width:0}
-.entradas{display:grid;grid-template-columns:1fr 1fr auto;gap:12px;align-items:stretch;margin-bottom:16px}
-.zona{border:1px dashed #3b4150;border-radius:8px;padding:12px;display:flex;align-items:center;gap:12px;cursor:pointer;min-height:76px}
-.zona:hover,.zona.sobre{border-color:var(--acento)}
-.zona img{width:96px;height:52px;object-fit:cover;border-radius:4px;background:#000}
-.zona b{display:block;font-weight:600}
-.zona small{color:var(--fraco)}
-.modos{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
-#visor{position:relative;background:#000;border-radius:8px;overflow:hidden;user-select:none;touch-action:none}
-#visor canvas{display:block;width:100%;height:auto}
-#visor .vazio{padding:90px 20px;text-align:center;color:var(--fraco)}
-#cortina{position:absolute;top:0;bottom:0;width:2px;background:var(--acento);cursor:ew-resize;display:none}
-#cortina::after{content:'⟷';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--acento);color:#16130b;border-radius:50%;width:30px;height:30px;display:grid;place-items:center;font-size:15px}
-.rot{position:absolute;top:8px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;background:rgba(0,0,0,.6);padding:2px 7px;border-radius:4px;display:none}
-aside{border-left:1px solid var(--linha);padding:18px 18px 30px}
-aside h2{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--fraco);font-weight:600;margin:0 0 10px}
-aside h2+*{margin-bottom:22px}
-#achados{list-style:none;padding:0;margin:0}
-#achados li{padding:8px 10px;border-radius:6px;background:var(--painel);margin-bottom:6px;font-size:13px}
-#regioes{list-style:none;padding:0;margin:0}
-#regioes li{display:grid;grid-template-columns:26px 1fr auto;gap:8px;align-items:center;padding:8px 10px;border-radius:6px;background:var(--painel);margin-bottom:6px;cursor:pointer;border:1px solid transparent}
-#regioes li:hover,#regioes li.sel{border-color:#3b4150}
-#regioes .n{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:600 12px var(--mono);color:#16130b}
-#regioes small{display:block;color:var(--fraco);font-family:var(--mono);font-size:11px}
-.tag{font-size:11px;font-weight:600}
-.nada{color:var(--fraco);font-size:13px}
-#nota{color:var(--fraco);font-size:12px}
-@media (max-width:900px){main{grid-template-columns:1fr}aside{border-left:0;border-top:1px solid var(--linha)}.entradas{grid-template-columns:1fr}}
-</style>
+<title>Continuidade · Projeto Lumière</title>
+<meta name="description" content="Compara dois takes, em imagem ou vídeo, alinha os quadros e aponta o que mudou: objetos, figurino, luz e posição da câmera.">
+<meta name="theme-color" content="#15141d">
+<link rel="manifest" href="manifest.webmanifest">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
 </head>
 <body>
-<header><h1>Continuidade</h1><span>Compara dois takes e aponta o que mudou entre eles</span></header>
-<main>
+<main class="app">
   <section class="palco">
     <div class="entradas">
-      <label class="zona" id="zA"><img id="miniA" alt="" hidden><div><b>Take 1</b><small>Clique ou solte uma imagem</small></div><input type="file" accept="image/*" hidden id="fA"></label>
-      <label class="zona" id="zB"><img id="miniB" alt="" hidden><div><b>Take 2</b><small>Clique ou solte uma imagem</small></div><input type="file" accept="image/*" hidden id="fB"></label>
-      <button id="exemplo">Usar exemplo</button>
+      <div class="take">
+        <label class="zona" id="zA"><img id="miniA" alt="" hidden><div><b>Take 1</b><small data-t="zonaDica"></small></div><input type="file" accept="image/*,video/*" hidden id="fA"></label>
+        <input type="range" id="tA" min="0" step="0.04" hidden data-t-aria="tempo">
+      </div>
+      <div class="take">
+        <label class="zona" id="zB"><img id="miniB" alt="" hidden><div><b>Take 2</b><small data-t="zonaDica"></small></div><input type="file" accept="image/*,video/*" hidden id="fB"></label>
+        <input type="range" id="tB" min="0" step="0.04" hidden data-t-aria="tempo">
+      </div>
+      <div class="botoes-entrada"><button id="exemplo" data-t="exemplo"></button><button id="varrer" hidden data-t="varrer"></button></div>
     </div>
     <div class="modos">
-      <button data-modo="cortina" class="ativo">Cortina</button>
-      <button data-modo="mapa">Mapa de diferenças</button>
+      <button data-modo="cortina" class="ativo" data-t="modoCortina"></button>
+      <button data-modo="mapa" data-t="modoMapa"></button>
       <button data-modo="a">Take 1</button>
-      <button data-modo="b">Take 2 alinhado</button>
+      <button data-modo="b" data-t="modoB"></button>
     </div>
-    <div id="visor"><div class="vazio">Envie dois quadros do mesmo plano, um de cada take, ou use o exemplo.</div><canvas id="tela" hidden></canvas><div id="cortina"></div><span class="rot" id="rA" style="left:8px">Take 1</span><span class="rot" id="rB" style="right:8px">Take 2</span></div>
-    <p id="nota">A análise roda no seu navegador; as imagens não são enviadas para nenhum servidor.</p>
+    <div id="varredura" hidden></div>
+    <div id="visor"><div class="vazio" data-t="vazio"></div><canvas id="tela" hidden></canvas><div id="cortina"></div><span class="rot esq" id="rA">Take 1</span><span class="rot dir" id="rB">Take 2</span></div>
+    <p class="dica" data-t="nota"></p>
   </section>
   <aside>
-    <h2>Plano geral</h2>
-    <ul id="achados"><li class="nada" style="background:none;padding:0">Nenhuma análise ainda.</li></ul>
-    <h2>Diferenças encontradas</h2>
+    <h2 data-t="planoGeral"></h2>
+    <ul id="achados"></ul>
+    <h2 data-t="diferencasEncontradas"></h2>
     <ul id="regioes"></ul>
+    <h2 data-t="noProjeto"></h2>
+    <div>
+      <p class="dica" data-t="refsDoProjeto"></p>
+      <div id="projRefs" class="grade-refs"></div>
+      <div class="campo"><label for="plano" data-t="plano"></label><select id="plano"></select></div>
+      <button id="salvar" class="primario largo" disabled data-t="salvar"></button>
+    </div>
   </aside>
 </main>
-<script src="continuidade.js"></script>
-<script src="app.js"></script>
+<script type="module" src="app.js"></script>
 </body>
 </html>

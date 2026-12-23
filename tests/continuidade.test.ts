@@ -1,6 +1,6 @@
-const test = require('node:test');
-const assert = require('node:assert/strict');
-const C = require('../continuidade.js');
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as C from '../src/continuidade.ts';
 
 function cena(w, h, { deslocX = 0, quadrado = false, brilho = 0, corPessoa = [60, 90, 160] } = {}) {
   const data = new Uint8ClampedArray(w * h * 4);
@@ -28,29 +28,29 @@ test('objeto novo aparece como região no lugar certo', () => {
   assert.equal(r.regioes.length, 1);
   const g = r.regioes[0];
   assert.ok(g.x <= 125 && g.x + g.w >= 145 && g.y <= 145 && g.y + g.h >= 165, JSON.stringify(g));
-  assert.equal(g.tipo, 'Algo apareceu no take 2');
+  assert.equal(g.tipo, 'apareceu');
 });
 
 test('objeto que some é reconhecido', () => {
   const r = C.comparar(cena(320, 200, { quadrado: true }), cena(320, 200));
-  assert.equal(r.regioes[0].tipo, 'Algo sumiu no take 2');
+  assert.equal(r.regioes[0].tipo, 'sumiu');
 });
 
 test('figurino com outra cor', () => {
   const r = C.comparar(cena(320, 200), cena(320, 200, { corPessoa: [70, 150, 80] }));
   assert.equal(r.regioes.length, 1);
-  assert.equal(r.regioes[0].tipo, 'Cor diferente');
+  assert.equal(r.regioes[0].tipo, 'cor');
 });
 
 test('câmera deslocada é compensada e informada', () => {
   const r = C.comparar(cena(320, 200), cena(320, 200, { deslocX: 6 }));
   assert.equal(r.deslocamento.dx, 6);
   assert.equal(r.regioes.length, 0);
-  assert.match(r.achados[0], /câmera mudou de posição/);
+  assert.equal(r.achados[0].codigo, 'camera');
 });
 
 test('mudança de exposição geral vira achado global, não região', () => {
   const r = C.comparar(cena(320, 200), cena(320, 200, { brilho: 25 }));
   assert.equal(r.regioes.length, 0);
-  assert.ok(r.achados.some((a) => /mais clara/.test(a)), r.achados.join(' | '));
+  assert.ok(r.achados.some((a) => a.codigo === 'mais-clara'), JSON.stringify(r.achados));
 });

@@ -1,1 +1,19 @@
-{ "name": "continuidade", "private": true, "type": "commonjs", "scripts": { "test": "node --test tests/*.test.js" } }
+{
+  "name": "comparador-de-continuidade",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "npm run typecheck && node --import tsx --test tests/*.test.ts && npm run build && node --test tests/*.test.mjs",
+    "sintetico": "tsx eval/sintetico.ts 300 eval/sintetico.md"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3"
+  }
+}
