@@ -21,6 +21,11 @@ No exemplo incluído, gerado na [Previs 3D](https://github.com/anac-borba/Previs
 
 ## Como funciona
 
+```mermaid
+flowchart LR
+  t1["Take 1"] & t2["Take 2"] --> lab["Redução e Lab"] --> al["Alinhamento<br/>por bordas"] --> glob["Diferença global<br/>exposição e cor"] --> loc["Diferença local<br/>ΔE em regiões"] --> cls["Classificação<br/>apareceu, sumiu, cor"]
+```
+
 O algoritmo está em [`continuidade.js`](continuidade.js), sem bibliotecas:
 
 1. **Redução e Lab.** As duas imagens são reduzidas para 480 px de largura e convertidas para o espaço de cor Lab, em que distâncias correspondem melhor à percepção humana.
