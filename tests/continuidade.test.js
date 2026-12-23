@@ -2,7 +2,6 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const C = require('../continuidade.js');
 
-// Cena sintética: fundo com gradiente e alguns retângulos com textura.
 function cena(w, h, { deslocX = 0, quadrado = false, brilho = 0, corPessoa = [60, 90, 160] } = {}) {
   const data = new Uint8ClampedArray(w * h * 4);
   for (let y = 0; y < h; y++)

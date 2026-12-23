@@ -1,12 +1,9 @@
-// Comparação de continuidade entre dois takes. Funciona no navegador (window.Continuidade) e no Node.
-// Entrada: duas imagens { data: RGBA (Uint8ClampedArray), width, height }.
 (function (raiz, fabrica) {
   if (typeof module === 'object' && module.exports) module.exports = fabrica();
   else raiz.Continuidade = fabrica();
 })(typeof self !== 'undefined' ? self : this, function () {
   const LARGURA_TRABALHO = 480;
 
-  // Reduz a imagem pela média de cada bloco e converte para Lab (D65).
   function paraLab(img, largura) {
     const esc = img.width / largura;
     const w = largura, h = Math.max(1, Math.round(img.height / esc));
@@ -35,7 +32,6 @@
     return { L, A, B, w, h, escala: esc };
   }
 
-  // Magnitude do gradiente da luminância: alinhar por bordas ignora mudanças de luz.
   function bordas(lab) {
     const { L, w, h } = lab, G = new Float32Array(w * h);
     for (let y = 1; y < h - 1; y++)
@@ -46,7 +42,6 @@
     return G;
   }
 
-  // Busca o deslocamento (dx, dy) de B em relação a A que minimiza a diferença de bordas.
   function estimarDeslocamento(ga, gb, w, h, raio) {
     const margem = raio + 1;
     let melhor = { dx: 0, dy: 0, custo: Infinity };
@@ -89,11 +84,9 @@
     const lb = paraLab(imgB, la.w);
     const w = la.w, h = Math.min(la.h, lb.h);
 
-    // 1. Alinhamento (a câmera pode ter mexido entre os takes).
     const { dx, dy } = estimarDeslocamento(bordas(la), bordas(lb), w, h, op.raio);
     const m = Math.max(Math.abs(dx), Math.abs(dy)) + 2;
 
-    // 2. Diferença global de luz e cor (mediana: mudanças locais não contam).
     const dL = [], dA = [], dB = [];
     for (let y = m; y < h - m; y += 2)
       for (let x = m; x < w - m; x += 2) {
@@ -102,7 +95,6 @@
       }
     const g = { L: mediana(dL), a: mediana(dA), b: mediana(dB) };
 
-    // 3. Mapa de diferença local (ΔE76) já descontando a diferença global.
     const mapa = new Float32Array(w * h);
     for (let y = m; y < h - m; y++)
       for (let x = m; x < w - m; x++) {
@@ -111,14 +103,12 @@
       }
     const suave = desfocar(mapa, w, h, 2);
 
-    // 4. Regiões: limiar, fechamento leve e componentes conectados.
     let mascara = new Uint8Array(w * h);
     for (let k = 0; k < w * h; k++) mascara[k] = suave[k] > op.limiar ? 1 : 0;
     const dil = desfocar(Float32Array.from(mascara), w, h, 3);
     for (let k = 0; k < w * h; k++) mascara[k] = dil[k] > 0.35 ? 1 : 0;
 
     const rotulo = new Int32Array(w * h), regioes = [], fila = new Int32Array(w * h);
-    // Mapas binários de borda, e versões dilatadas, para saber onde surgiram ou sumiram contornos.
     const ga = bordas(la), gb = bordas(lb), T = 5;
     const ba = new Uint8Array(w * h), bb = new Uint8Array(w * h);
     for (let k = 0; k < w * h; k++) { ba[k] = ga[k] > T; bb[k] = gb[k] > T; }
@@ -144,7 +134,6 @@
       const fracao = n / (w * h);
       if (fracao < op.areaMinima) continue;
       const mL = sL / n, mC = Math.hypot(sA / n, sB / n);
-      // eB = contornos novos no take 2; eA = contornos do take 1 que não existem mais.
       const minimo = 0.03 * n;
       let tipo;
       if (eB > minimo && eB > 2 * eA) tipo = 'Algo apareceu no take 2';
@@ -160,7 +149,6 @@
     regioes.forEach((r) => { const s = r.area * r.deltaE; r.gravidade = s > 1.2 ? 'Alta' : s > 0.35 ? 'Média' : 'Baixa'; });
     regioes.sort((p, q) => q.area * q.deltaE - p.area * p.deltaE);
 
-    // 5. Achados globais em linguagem de set.
     const achados = [];
     const px = Math.hypot(dx, dy) * la.escala;
     if (px >= 2) achados.push(`A câmera mudou de posição: o quadro do take 2 está deslocado cerca de ${Math.round(px)} px.`);

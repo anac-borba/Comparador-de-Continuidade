@@ -39,7 +39,6 @@
 
   function analisar() {
     let { A, B } = takes;
-    // O take 2 é redimensionado para a largura do take 1, se precisar.
     if (B.canvas.width !== A.canvas.width) {
       const cv = document.createElement('canvas');
       cv.width = A.canvas.width; cv.height = Math.round(B.canvas.height * (A.canvas.width / B.canvas.width));
@@ -69,7 +68,6 @@
     }));
   }
 
-  // Desenha o take 2 deslocado para coincidir com o take 1.
   function desenharB(g) {
     const { dx, dy } = resultado.deslocamento;
     g.drawImage(takes.Bn.canvas, -dx, -dy);
@@ -92,7 +90,6 @@
       $('cortina').style.left = cortina * 100 + '%';
       mostrarRot(true, true);
     } else {
-      // Mapa: take 1 em cinza escuro e a diferença por cima, do âmbar ao vermelho.
       g.filter = 'grayscale(1) brightness(.45)'; g.drawImage(A, 0, 0); g.filter = 'none';
       const { dados, largura, altura } = resultado.mapa;
       const m = document.createElement('canvas'); m.width = largura; m.height = altura;
@@ -107,7 +104,6 @@
       mostrarRot(false, false);
     }
 
-    // Caixas numeradas.
     const esp = Math.max(2, cv.width / 400);
     resultado.regioes.forEach((r, i) => {
       if (selecionada >= 0 && i !== selecionada) return;
@@ -127,7 +123,6 @@
     desenhar();
   }));
 
-  // Arrastar a cortina (ou clicar em qualquer ponto do visor no modo cortina).
   let arrastando = false;
   const mover = (e) => {
     const r = $('visor').getBoundingClientRect();
