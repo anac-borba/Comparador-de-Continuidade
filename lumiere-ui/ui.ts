@@ -18,6 +18,7 @@ const COMUM: Dicionario = {
   salvar: { pt: 'Salvar arquivo .lumiere', en: 'Save .lumiere file' },
   semTitulo: { pt: 'Projeto sem título', en: 'Untitled project' },
   itens: { pt: '{n} itens no projeto', en: '{n} items in the project' },
+  item: { pt: '1 item no projeto', en: '1 item in the project' },
   aberto: { pt: 'Projeto aberto: {t}', en: 'Project opened: {t}' },
   salvo: { pt: 'Projeto salvo.', en: 'Project saved.' },
   modo: { pt: 'Alternar modo claro e escuro', en: 'Toggle light and dark mode' },
@@ -116,7 +117,7 @@ function montarTopo(atual: FerramentaId, titulo: { pt: string; en: string }) {
   const mostrar = (p: Projeto) => {
     campo.value = p.titulo;
     const n = p.planos.length + p.referencias.length + p.analises.length + p.looks.length + p.comparacoes.length;
-    contagem.textContent = n ? t('itens', { n }) : '';
+    contagem.textContent = n === 1 ? t('item') : n ? t('itens', { n }) : '';
   };
   aoMudarProjeto(mostrar);
   mostrar(projeto);

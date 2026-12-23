@@ -11,7 +11,13 @@ export interface Plano {
   proporcao?: number;
   posicao?: [number, number, number];
   alvo?: [number, number, number];
-  movimento?: { posicao: [number, number, number]; alvo: [number, number, number]; duracao: number } | null;
+  rotacao?: [number, number, number];
+  lente?: string;
+  anamorfico?: number;
+  tipo?: string;
+  sujeito?: string;
+  hfov?: number;
+  movimento?: { posicao: [number, number, number]; rotacao: [number, number, number]; focal?: number; duracao: number } | null;
   notas?: string;
   quadro?: string;
 }
@@ -74,6 +80,7 @@ export interface Projeto {
   analises: Analise[];
   looks: Look[];
   comparacoes: Comparacao[];
+  extras?: Record<string, unknown>;
 }
 
 export type Secao = 'planos' | 'referencias' | 'analises' | 'looks' | 'comparacoes';
