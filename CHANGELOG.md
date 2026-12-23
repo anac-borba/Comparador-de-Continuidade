@@ -2,6 +2,10 @@
 
 Todas as versões do projeto, da mais nova para a mais antiga.
 
+## 2.2.0 — 2026-12-23
+
+- cor-cinema 2.2.0 e link para o Caderno de cinema na barra do projeto.
+
 ## 2.0.1 — 23/12/2026
 
 - Corrige o modo claro: clicar em qualquer lugar da página trocava a cortina pelo mapa de diferenças.
