@@ -2,6 +2,10 @@
 
 Todas as versões do projeto, da mais nova para a mais antiga.
 
+## 2.3.0 — 2026-12-23
+
+- cor-cinema 2.3.0.
+
 ## 2.2.0 — 2026-12-23
 
 - cor-cinema 2.2.0 e link para o Caderno de cinema na barra do projeto.
