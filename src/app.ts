@@ -215,9 +215,9 @@ $('salvar').addEventListener('click', () => {
 });
 $('exemplo').addEventListener('click', async () => { await definir('A', 'exemplos/take1.jpg', 'take1'); await definir('B', 'exemplos/take2.jpg', 'take2'); });
 $('varrer').addEventListener('click', varrer);
-document.querySelectorAll<HTMLElement>('[data-modo]').forEach((b) => b.addEventListener('click', () => {
-  modo = b.dataset.modo!;
-  document.querySelectorAll('[data-modo]').forEach((x) => x.classList.toggle('ativo', x === b));
+document.querySelectorAll<HTMLElement>('[data-visao]').forEach((b) => b.addEventListener('click', () => {
+  modo = b.dataset.visao!;
+  document.querySelectorAll('[data-visao]').forEach((x) => x.classList.toggle('ativo', x === b));
   desenhar();
 }));
 let arrastando = false;

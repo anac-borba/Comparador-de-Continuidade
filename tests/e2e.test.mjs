@@ -44,3 +44,23 @@ test('compara o exemplo, compara dois vídeos, varre os takes e salva no projeto
     servidor.close();
   }
 });
+
+test('no modo claro, clicar na página não troca a visualização', async () => {
+  const servidor = await servir('site');
+  const b = await chromium.launch({ executablePath: process.env.CHROME_PATH ?? '/usr/bin/google-chrome' });
+  try {
+    const p = await b.newPage({ locale: 'pt-BR', colorScheme: 'light' });
+    await p.goto(`http://localhost:${servidor.address().port}/`);
+    await p.waitForSelector('html[data-pronto][data-modo="claro"]');
+    await p.click('#exemplo');
+    await p.waitForFunction(() => document.querySelectorAll('#regioes li[data-i]').length > 0);
+    assert.equal(await p.getAttribute('[data-visao].ativo', 'data-visao'), 'cortina');
+    await p.click('[data-visao="mapa"]');
+    await p.click('[data-visao="cortina"]');
+    assert.equal(await p.getAttribute('[data-visao].ativo', 'data-visao'), 'cortina');
+    assert.equal(await p.evaluate(() => document.getElementById('cortina').style.display), 'block');
+  } finally {
+    await b.close();
+    servidor.close();
+  }
+});

@@ -2,6 +2,10 @@
 
 Todas as versões do projeto, da mais nova para a mais antiga.
 
+## 2.0.1 — 23/12/2026
+
+- Corrige o modo claro: clicar em qualquer lugar da página trocava a cortina pelo mapa de diferenças.
+
 ## 2.0.0 — 2026-12-23
 
 - Compara takes em vídeo: escolha o quadro de cada take ou varra os dois vídeos em 8 pontos e veja onde estão as diferenças.

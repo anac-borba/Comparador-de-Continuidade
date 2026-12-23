@@ -34,7 +34,7 @@ test('regressão visual: o exemplo comparado em cortina e no mapa de diferenças
     await p.click('#exemplo');
     await p.waitForFunction(() => document.querySelectorAll('#regioes li[data-i]').length > 0);
     atual.cortina = await medir('#tela');
-    await p.click('[data-modo="mapa"]');
+    await p.click('[data-visao="mapa"]');
     atual.mapa = await medir('#tela');
     if (!existsSync(BASE) || process.env.ATUALIZAR_REFERENCIA) { await writeFile(BASE, JSON.stringify(atual)); return; }
     const ref = JSON.parse(await readFile(BASE, 'utf8'));
