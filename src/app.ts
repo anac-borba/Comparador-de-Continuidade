@@ -9,8 +9,8 @@ type Resultado = ReturnType<typeof comparar>;
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 const LARGURA_MAX = 1600;
-const COR: Record<string, string> = { alta: 'var(--c4)', media: 'var(--c3)', baixa: 'var(--c1)' };
-const COR_CANVAS: Record<string, string> = { alta: '#ff6f91', media: '#ffcf5a', baixa: '#7c9cff' };
+const COR: Record<string, string> = { alta: 'var(--texto)', media: 'var(--suave)', baixa: 'var(--fraco)' };
+const COR_CANVAS: Record<string, string> = { alta: '#ffffff', media: '#ffffff', baixa: '#ffffff' };
 const takes: { A: Take | null; B: Take | null; Bn: Take | null } = { A: null, B: null, Bn: null };
 let resultado: Resultado | null = null;
 let modo = 'cortina', cortina = 0.5, selecionada = -1;
@@ -141,10 +141,11 @@ function desenhar() {
   resultado.regioes.forEach((r: Regiao, i: number) => {
     if (selecionada >= 0 && i !== selecionada) return;
     const cor = COR_CANVAS[r.gravidade!];
+    g.strokeStyle = 'rgba(8,9,10,.7)'; g.lineWidth = esp * 2; g.strokeRect(r.x, r.y, r.w, r.h);
     g.strokeStyle = cor; g.lineWidth = esp; g.strokeRect(r.x, r.y, r.w, r.h);
     const raio = esp * 7;
     g.fillStyle = cor; g.beginPath(); g.arc(r.x + raio * 0.2, r.y + raio * 0.2, raio, 0, Math.PI * 2); g.fill();
-    g.fillStyle = '#17151f'; g.font = `600 ${raio * 1.1}px Inter, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = '#121315'; g.font = `600 ${raio * 1.1}px Jost, Inter, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillText(String(i + 1), r.x + raio * 0.2, r.y + raio * 0.25);
   });
 }
@@ -165,7 +166,7 @@ async function varrer() {
     resultados.push({ fa: f * a.duration, fb: f * b.duration, peso: r.regioes.reduce((s, x) => s + x.area * x.deltaE, 0), n: r.regioes.length });
   }
   const max = Math.max(0.5, ...resultados.map((r) => r.peso));
-  caixa.innerHTML = `<p class="dica">${t('varreduraDica')}</p><div class="pontos">${resultados.map((r, i) => `<button data-i="${i}" title="${t('diferencas', { n: r.n })}"><i style="height:${Math.max(6, (r.peso / max) * 100)}%;background:${r.peso > 1.2 ? 'var(--c4)' : r.peso > 0.35 ? 'var(--c3)' : 'var(--c2)'}"></i><span>${Math.round(((i + 0.5) / PONTOS) * 100)}%</span></button>`).join('')}</div>`;
+  caixa.innerHTML = `<p class="dica">${t('varreduraDica')}</p><div class="pontos">${resultados.map((r, i) => `<button data-i="${i}" title="${t('diferencas', { n: r.n })}"><i style="height:${Math.max(6, (r.peso / max) * 100)}%;background:${r.peso > 1.2 ? 'var(--texto)' : r.peso > 0.35 ? 'var(--suave)' : 'var(--fraco)'}"></i><span>${Math.round(((i + 0.5) / PONTOS) * 100)}%</span></button>`).join('')}</div>`;
   caixa.querySelectorAll<HTMLButtonElement>('button').forEach((bt) => bt.addEventListener('click', () => {
     const r = resultados[+bt.dataset.i!];
     $<HTMLInputElement>('tA').value = String(r.fa); $<HTMLInputElement>('tB').value = String(r.fb);
