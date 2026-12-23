@@ -8,6 +8,15 @@ A film tool that compares two takes of the same shot and points out what changed
 
 ![Continuity checker screen](docs/tela.png)
 
+
+Part of **[The Lumière project](https://anac-borba.github.io/en/projeto-lumiere/)**: the four tools share a `.lumiere` project file and the [cor-cinema](https://github.com/anac-borba/Gerador-de-LUT/tree/main/pacote) color library. Portuguese and English interface, light and dark mode, works offline. Written in TypeScript.
+
+## New in 2.0
+
+- **Video takes.** Pick a frame from each take, or scan both videos at 8 points and see where the differences are.
+- **Measured accuracy.** On a synthetic set of 300 pairs with known changes, it finds **94%** of the changes and **86%** of its flags are correct; a moved camera is detected in 100% of cases with no false alarms. Full results in [`eval/sintetico.md`](eval/sintetico.md) (`npm run sintetico`).
+- **Lumière project.** Saves the takes and differences to the project and uses frames from the other tools as takes.
+
 ## What it finds
 
 In the included example, made with [Previs 3D](https://github.com/anac-borba/Previs-3D), take 2 has four errors, and the tool finds all of them:
@@ -37,8 +46,9 @@ The algorithm is in [`continuidade.js`](continuidade.js), with no libraries:
 ## Run locally
 
 ```bash
-python3 -m http.server 8000   # opens at http://localhost:8000
-npm test                      # 6 tests with synthetic scenes (Node 22)
+npm ci
+npm run build && python3 -m http.server 8000 -d site   # opens at http://localhost:8000
+npm test                                                # unit tests, type check and an end-to-end test in Chrome
 ```
 
 ## License

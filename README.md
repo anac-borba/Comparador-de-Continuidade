@@ -8,6 +8,15 @@ Ferramenta para cinema que compara dois takes do mesmo plano e aponta o que mudo
 
 ![Tela da ferramenta de continuidade](docs/tela.png)
 
+
+Faz parte do **[Projeto Lumière](https://anac-borba.github.io/projeto-lumiere/)**: as quatro ferramentas compartilham um arquivo de projeto `.lumiere` e a biblioteca de cor [cor-cinema](https://github.com/anac-borba/Gerador-de-LUT/tree/main/pacote). Interface em português e inglês, modo claro e escuro, funciona offline. Código em TypeScript.
+
+## Novo na versão 2.0
+
+- **Takes em vídeo.** Escolha o quadro de cada take ou varra os dois vídeos em 8 pontos e veja onde estão as diferenças.
+- **Precisão medida.** Num conjunto sintético de 300 pares com mudanças conhecidas, encontra **94%** das mudanças e **86%** dos apontamentos estão certos; a câmera fora da marca é detectada em 100% dos casos, sem alarme falso. Resultado completo em [`eval/sintetico.md`](eval/sintetico.md) (`npm run sintetico`).
+- **Projeto Lumière.** Salva os takes e as diferenças no projeto e usa quadros das outras ferramentas como take.
+
 ## O que ela encontra
 
 No exemplo incluído, gerado na [Previs 3D](https://github.com/anac-borba/Previs-3D), o take 2 tem quatro erros, e a ferramenta encontra todos:
@@ -37,8 +46,9 @@ O algoritmo está em [`continuidade.js`](continuidade.js), sem bibliotecas:
 ## Rodar localmente
 
 ```bash
-python3 -m http.server 8000   # abre em http://localhost:8000
-npm test                      # 6 testes com cenas sintéticas (Node 22)
+npm ci
+npm run build && python3 -m http.server 8000 -d site   # abre em http://localhost:8000
+npm test                                                # testes, tipos e teste de ponta a ponta no Chrome
 ```
 
 ## Licença
