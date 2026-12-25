@@ -12,7 +12,7 @@ main.app{display:grid;grid-template-columns:1fr 340px;min-height:calc(100vh - 56
 .modos{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
 #visor{position:relative;background:#000;overflow:hidden;user-select:none;touch-action:none;border:1px solid var(--linha)}
 #visor canvas{display:block;width:100%;height:auto}
-#visor .vazio{padding:90px 20px;text-align:center;color:var(--fraco)}
+#visor .vazio{padding:90px 20px;text-align:center;color:#b5b9be}
 #cortina{position:absolute;top:0;bottom:0;width:2px;background:var(--marca);cursor:ew-resize;display:none}
 #cortina::after{content:'⟷';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--marca);color:var(--sobre-marca);border-radius:50%;width:30px;height:30px;display:grid;place-items:center;font-size:17px}
 .rot{position:absolute;top:8px;font-size:14px;background:rgba(0,0,0,.6);color:#fff;padding:2px 7px;display:none}
