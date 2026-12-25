@@ -18,7 +18,7 @@ test('compara o exemplo, compara dois vídeos, varre os takes e salva no projeto
   const servidor = await servir('site');
   const b = await chromium.launch({ executablePath: process.env.CHROME_PATH ?? '/usr/bin/google-chrome' });
   try {
-    const p = await b.newPage({ locale: 'pt-BR' });
+    const p = await b.newPage({ bypassCSP: true, locale: 'pt-BR' });
     const erros = [];
     p.on('pageerror', (e) => erros.push(e.message));
     await p.goto(`http://localhost:${servidor.address().port}/`);
@@ -49,7 +49,7 @@ test('no modo claro, clicar na página não troca a visualização', async () =>
   const servidor = await servir('site');
   const b = await chromium.launch({ executablePath: process.env.CHROME_PATH ?? '/usr/bin/google-chrome' });
   try {
-    const p = await b.newPage({ locale: 'pt-BR', colorScheme: 'light' });
+    const p = await b.newPage({ bypassCSP: true, locale: 'pt-BR', colorScheme: 'light' });
     await p.goto(`http://localhost:${servidor.address().port}/`);
     await p.waitForSelector('html[data-pronto][data-modo="claro"]');
     await p.click('#exemplo');

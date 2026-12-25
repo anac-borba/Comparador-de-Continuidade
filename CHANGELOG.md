@@ -4,6 +4,9 @@ Todas as versões do projeto, da mais nova para a mais antiga.
 
 ## Próxima versão
 
+- **Segurança:** nomes e imagens de um arquivo `.lumiere` iam para a página sem tratamento, e um projeto preparado por outra pessoa podia rodar código nela. Agora todo texto do projeto é tratado, só imagens embutidas são aceitas e a página recusa scripts de fora. Um teste abre um projeto hostil a cada mudança.
+- Biblioteca Cor Cinema atualizada: um EXR cortado não congela mais a página, e o código de tempo em 23,976 e 29,97 quadros por segundo conta quadros inteiros.
+- Quando o projeto não cabe no navegador, a página avisa para baixar o arquivo, e um projeto salvo que não pode ser lido é guardado numa cópia em vez de apagado.
 - Acessibilidade: a página passa no axe (WCAG 2.1 AA) no celular e no computador, no claro e no escuro, e o CI barra qualquer problema novo.
 - O aviso do visor ficou legível no modo claro.
 

@@ -1,5 +1,5 @@
 import { addToProject, novoId, type Projeto } from 'cor-cinema';
-import { iniciar, t, idiomaAtual, avisar, obterProjeto, atualizarProjeto, aoMudarProjeto } from '../lumiere-ui/ui';
+import { esc, imagem, iniciar, t, idiomaAtual, avisar, obterProjeto, atualizarProjeto, aoMudarProjeto } from '../lumiere-ui/ui';
 import { comparar, type Regiao, type Achado } from './continuidade';
 import { TEXTOS } from './textos';
 
@@ -178,14 +178,14 @@ async function varrer() {
 function listarProjeto(p: Projeto) {
   const itens = [...p.referencias, ...p.planos.filter((x) => x.quadro).map((x) => ({ id: x.id, nome: x.nome, imagem: x.quadro!, origem: 'previs' }))];
   $('projRefs').innerHTML = itens.length
-    ? itens.map((r) => `<button class="mini-ref" data-id="${r.id}" title="${r.nome}" style="background-image:url('${r.imagem}')"><span>${r.nome}</span></button>`).join('')
+    ? itens.map((r) => `<button class="mini-ref" data-id="${esc(r.id)}" title="${esc(r.nome)}" style="background-image:url('${imagem(r.imagem)}')"><span>${esc(r.nome)}</span></button>`).join('')
     : `<p class="dica">${t('semRefs')}</p>`;
   $('projRefs').querySelectorAll<HTMLButtonElement>('.mini-ref').forEach((b) => b.addEventListener('click', () => {
     const r = itens.find((x) => x.id === b.dataset.id)!;
     definir(!takes.A || (takes.A && takes.B) ? 'A' : 'B', r.imagem, r.nome);
   }));
   const sel = $<HTMLSelectElement>('plano'), atual = sel.value;
-  sel.innerHTML = `<option value="">${t('semPlano')}</option>` + p.planos.map((x) => `<option value="${x.id}">${x.nome}</option>`).join('');
+  sel.innerHTML = `<option value="">${t('semPlano')}</option>` + p.planos.map((x) => `<option value="${esc(x.id)}">${esc(x.nome)}</option>`).join('');
   sel.value = p.planos.some((x) => x.id === atual) ? atual : '';
 }
 
