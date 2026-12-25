@@ -2,6 +2,11 @@
 
 Todas as versões do projeto, da mais nova para a mais antiga.
 
+## Próxima versão
+
+- Acessibilidade: a página passa no axe (WCAG 2.1 AA) no celular e no computador, no claro e no escuro, e o CI barra qualquer problema novo.
+- O aviso do visor ficou legível no modo claro.
+
 ## 2.4.0 — 2026-12-23
 
 - Visual novo em preto, branco e cinza, igual nas quatro ferramentas, no caderno e na página do projeto.
