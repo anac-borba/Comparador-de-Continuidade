@@ -1,5 +1,5 @@
 import { addToProject, novoId, type Projeto } from 'cor-cinema';
-import { esc, imagem, iniciar, t, idiomaAtual, avisar, obterProjeto, atualizarProjeto, aoMudarProjeto } from '../lumiere-ui/ui';
+import { esc, imagem, iniciar, t, idiomaAtual, avisar, obterProjeto, atualizarProjeto, aoMudarProjeto, planoDoEndereco } from '../lumiere-ui/ui';
 import { comparar, type Regiao, type Achado } from './continuidade';
 import { TEXTOS } from './textos';
 
@@ -184,7 +184,7 @@ function listarProjeto(p: Projeto) {
     const r = itens.find((x) => x.id === b.dataset.id)!;
     definir(!takes.A || (takes.A && takes.B) ? 'A' : 'B', r.imagem, r.nome);
   }));
-  const sel = $<HTMLSelectElement>('plano'), atual = sel.value;
+  const sel = $<HTMLSelectElement>('plano'), atual = sel.value || planoDoEndereco();
   sel.innerHTML = `<option value="">${t('semPlano')}</option>` + p.planos.map((x) => `<option value="${esc(x.id)}">${esc(x.nome)}</option>`).join('');
   sel.value = p.planos.some((x) => x.id === atual) ? atual : '';
 }
@@ -197,7 +197,7 @@ $('salvar').addEventListener('click', () => {
   let p = obterProjeto();
   p = addToProject(p, 'referencias', { id: ra, plano, nome: `${takes.A.nome} (take 1)`, imagem: mini(takes.A.canvas), origem: 'continuidade' });
   p = addToProject(p, 'referencias', { id: rb, plano, nome: `${takes.Bn.nome} (take 2)`, imagem: mini(takes.Bn.canvas), origem: 'continuidade' });
-  p = addToProject(p, 'comparacoes', { id: novoId('comp'), plano, takeA: ra, takeB: rb, diferencas: resultado.regioes.map((r) => ({ tipo: r.tipo, x: r.x, y: r.y, largura: r.w, altura: r.h, deltaE: +r.deltaE.toFixed(1) })) });
+  p = addToProject(p, 'comparacoes', { id: novoId('comp'), plano, takeA: ra, takeB: rb, tamanho: [takes.A.canvas.width, takes.A.canvas.height], diferencas: resultado.regioes.map((r) => ({ tipo: r.tipo, x: r.x, y: r.y, largura: r.w, altura: r.h, deltaE: +r.deltaE.toFixed(1) })) });
   atualizarProjeto(p);
   avisar(t('salvo'));
 });
