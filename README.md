@@ -1,5 +1,9 @@
 # Continuidade
 
+[![Testes](https://github.com/anac-borba/Comparador-de-Continuidade/actions/workflows/testes.yml/badge.svg)](https://github.com/anac-borba/Comparador-de-Continuidade/actions/workflows/testes.yml)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E)
+![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-555)
+
 *Read in English: [README.en.md](README.en.md)*
 
 Ferramenta para cinema que compara dois takes do mesmo plano e aponta o que mudou entre eles: um objeto que apareceu ou sumiu, um figurino com outra cor, a luz diferente, a câmera fora da marca. Roda inteira no navegador, sem enviar as imagens para nenhum servidor.

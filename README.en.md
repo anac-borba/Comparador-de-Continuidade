@@ -1,5 +1,9 @@
 # Continuity Checker
 
+[![Tests](https://github.com/anac-borba/Comparador-de-Continuidade/actions/workflows/testes.yml/badge.svg)](https://github.com/anac-borba/Comparador-de-Continuidade/actions/workflows/testes.yml)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E)
+![MIT license](https://img.shields.io/badge/license-MIT-555)
+
 *Leia em português: [README.md](README.md)*
 
 A film tool that compares two takes of the same shot and points out what changed between them: an object that appeared or vanished, a costume in another color, different light, a camera off its mark. It runs entirely in the browser and never sends the images to a server.
