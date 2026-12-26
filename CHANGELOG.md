@@ -5,7 +5,7 @@ Todas as versões do projeto, da mais nova para a mais antiga.
 ## Próxima versão
 
 - Novo visual, inspirado no visor de uma câmera de cinema: a imagem ocupa a tela, e os dados técnicos ficam no topo. A fonte agora é a Archivo, servida pelo próprio site.
-- Takes de exemplo novos, feitos na Previs, com figurino, louça, luz e câmera diferentes.
+- Takes de exemplo novos: o laboratório de *Metrópolis* (1927) recriado na Previs, com figurino, posição da esfera e câmera diferentes.
 
 ## 2.5.0 — 2026-12-25
 

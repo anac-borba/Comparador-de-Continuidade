@@ -25,14 +25,13 @@ Faz parte do **[Projeto Lumière](https://anac-borba.github.io/projeto-lumiere/)
 
 ## O que ela encontra
 
-No exemplo incluído, gerado na [Previs 3D](https://github.com/anac-borba/Previs-3D), o take 2 tem quatro erros, e a ferramenta encontra todos:
+O exemplo incluído recria o laboratório de *Metrópolis* (1927) na [Previs 3D](https://github.com/anac-borba/Previs-3D). O take 2 tem três erros, e a ferramenta encontra todos:
 
 | Mudança no take 2 | Como aparece |
 | --- | --- |
-| A câmera deslocou um pouco | Achado geral: quadro deslocado cerca de 15 px |
-| A luz principal ficou mais quente | Achado geral: luz ou balanço de branco mais quente |
-| O figurino do ator mudou de cor | Região 1, "Cor diferente" |
-| Uma mochila apareceu no chão | Região 2, "Algo apareceu no take 2" |
+| A câmera girou meio grau | Plano geral: quadro deslocado cerca de 13 px |
+| A roupa do inventor mudou de cor | Região 1, "Cor diferente" |
+| A esfera mudou de lugar | Regiões 2 e 3: "Algo sumiu no take 2" onde ela estava, "Algo apareceu no take 2" onde ela foi parar |
 
 ## Como funciona
 
