@@ -6,24 +6,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Continuidade · Projeto Lumière</title>
 <meta name="description" content="Compara dois takes, em imagem ou vídeo, alinha os quadros e aponta o que mudou: objetos, figurino, luz e posição da câmera.">
-<meta name="theme-color" content="#121315">
+<meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
-<link href="https://fonts.googleapis.com/css2?family=Jost:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
 <main class="app">
-  <section class="palco">
-    <div class="entradas">
-      <div class="take">
-        <label class="zona" id="zA"><img id="miniA" alt="" hidden><div><b>Take 1</b><small data-t="zonaDica"></small></div><input type="file" accept="image/*,video/*" hidden id="fA"></label>
-        <input type="range" id="tA" min="0" step="0.04" hidden data-t-aria="tempo">
-      </div>
-      <div class="take">
-        <label class="zona" id="zB"><img id="miniB" alt="" hidden><div><b>Take 2</b><small data-t="zonaDica"></small></div><input type="file" accept="image/*,video/*" hidden id="fB"></label>
-        <input type="range" id="tB" min="0" step="0.04" hidden data-t-aria="tempo">
-      </div>
-      <div class="botoes-entrada"><button id="exemplo" data-t="exemplo"></button><button id="varrer" hidden data-t="varrer"></button></div>
+  <div class="entradas">
+    <div class="take">
+      <label class="zona" id="zA"><img id="miniA" alt="" hidden><div><b>Take 1</b><small data-t="zonaDica"></small></div><input type="file" accept="image/*,video/*" hidden id="fA"></label>
+      <input type="range" id="tA" min="0" step="0.04" hidden data-t-aria="tempo">
+    </div>
+    <div class="take">
+      <label class="zona" id="zB"><img id="miniB" alt="" hidden><div><b>Take 2</b><small data-t="zonaDica"></small></div><input type="file" accept="image/*,video/*" hidden id="fB"></label>
+      <input type="range" id="tB" min="0" step="0.04" hidden data-t-aria="tempo">
     </div>
     <div class="modos">
       <button data-visao="cortina" class="ativo" data-t="modoCortina"></button>
@@ -31,23 +27,19 @@
       <button data-visao="a">Take 1</button>
       <button data-visao="b" data-t="modoB"></button>
     </div>
-    <div id="varredura" hidden></div>
-    <div id="visor"><div class="vazio" data-t="vazio"></div><canvas id="tela" hidden></canvas><div id="cortina"></div><span class="rot esq" id="rA">Take 1</span><span class="rot dir" id="rB">Take 2</span></div>
-    <p class="dica" data-t="nota"></p>
-  </section>
-  <aside>
-    <h2 data-t="planoGeral"></h2>
-    <ul id="achados"></ul>
-    <h2 data-t="diferencasEncontradas"></h2>
-    <ul id="regioes"></ul>
-    <h2 data-t="noProjeto"></h2>
-    <div>
+    <div class="botoes-entrada"><button id="varrer" hidden data-t="varrer"></button><button id="exemplo" data-t="exemplo"></button></div>
+  </div>
+  <div class="palco"><div id="visor"><div class="vazio" data-t="vazio"></div><canvas id="tela" hidden></canvas><div id="cortina"></div><span class="rot esq" id="rA">Take 1</span><span class="rot dir" id="rB">Take 2</span></div></div>
+  <div id="varredura" hidden></div>
+  <div class="resultado">
+    <section><h2 data-t="diferencasEncontradas"></h2><ul id="regioes"></ul></section>
+    <section><h2 data-t="planoGeral"></h2><ul id="achados"></ul><p class="dica" data-t="nota"></p></section>
+    <section><h2 data-t="noProjeto"></h2>
       <p class="dica" data-t="refsDoProjeto"></p>
       <div id="projRefs" class="grade-refs"></div>
-      <div class="campo"><label for="plano" data-t="plano"></label><select id="plano"></select></div>
-      <button id="salvar" class="primario largo" disabled data-t="salvar"></button>
-    </div>
-  </aside>
+      <div class="campo"><label for="plano" data-t="plano"></label><select id="plano"></select><button id="salvar" class="primario" disabled data-t="salvar"></button></div>
+    </section>
+  </div>
 </main>
 <script src="monitor.js"></script>
 <script type="module" src="app.js"></script>

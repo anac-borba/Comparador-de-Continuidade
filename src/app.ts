@@ -96,7 +96,7 @@ function desenharLista() {
   if (!r) { $('achados').innerHTML = `<li class="nada">${t('nenhumaAnalise')}</li>`; return; }
   $('achados').innerHTML = r.achados.length ? r.achados.map((a) => `<li>${textoAchado(a)}</li>`).join('') : `<li>${t('tudoIgual')}</li>`;
   $('regioes').innerHTML = r.regioes.length
-    ? r.regioes.map((g, i) => `<li data-i="${i}" class="${i === selecionada ? 'sel' : ''}"><span class="n" style="background:${COR[g.gravidade!]}">${i + 1}</span><div>${t('tipo-' + g.tipo)}<small>${t('doQuadro', { p: (g.area * 100).toFixed(1) })} · ΔE ${g.deltaE.toFixed(0)}</small></div><span class="tag" style="color:${COR[g.gravidade!]}">${t('grav-' + g.gravidade)}</span></li>`).join('')
+    ? r.regioes.map((g, i) => `<li data-i="${i}" class="${i === selecionada ? 'sel' : ''}"><span class="n" style="background:${COR[g.gravidade!]}">${i + 1}</span><div>${t('tipo-' + g.tipo)}<small>${t('doQuadro', { p: (g.area * 100).toFixed(1) })}, ΔE ${g.deltaE.toFixed(0)}</small></div><span class="tag" style="color:${COR[g.gravidade!]}">${t('grav-' + g.gravidade)}</span></li>`).join('')
     : `<li class="nada">${t('nenhumaLocal')}</li>`;
   $('regioes').querySelectorAll<HTMLElement>('li[data-i]').forEach((li) => li.addEventListener('click', () => {
     selecionada = +li.dataset.i! === selecionada ? -1 : +li.dataset.i!;
@@ -113,6 +113,7 @@ function desenhar() {
   if (!resultado || !takes.A) return;
   const A = takes.A.canvas, cv = $<HTMLCanvasElement>('tela'), g = cv.getContext('2d')!;
   cv.width = A.width; cv.height = A.height;
+  $('visor').style.setProperty('--ar', String(A.width / A.height));
   g.fillStyle = '#000'; g.fillRect(0, 0, cv.width, cv.height);
   const rotulos = (a: boolean, b: boolean) => { $('rA').style.display = a ? 'block' : 'none'; $('rB').style.display = b ? 'block' : 'none'; };
   $('cortina').style.display = modo === 'cortina' ? 'block' : 'none';
@@ -144,9 +145,9 @@ function desenhar() {
     g.strokeStyle = 'rgba(8,9,10,.7)'; g.lineWidth = esp * 2; g.strokeRect(r.x, r.y, r.w, r.h);
     g.strokeStyle = cor; g.lineWidth = esp; g.strokeRect(r.x, r.y, r.w, r.h);
     const raio = esp * 7;
-    g.fillStyle = cor; g.beginPath(); g.arc(r.x + raio * 0.2, r.y + raio * 0.2, raio, 0, Math.PI * 2); g.fill();
-    g.fillStyle = '#121315'; g.font = `600 ${raio * 1.1}px Jost, Inter, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillText(String(i + 1), r.x + raio * 0.2, r.y + raio * 0.25);
+    g.fillStyle = cor; g.beginPath(); g.rect(r.x, r.y, raio * 1.9, raio * 1.9); g.fill();
+    g.fillStyle = '#000'; g.font = `600 ${raio * 1.1}px Archivo, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(String(i + 1), r.x + raio * 0.95, r.y + raio * 1.02);
   });
 }
 
