@@ -56,6 +56,9 @@ export function estimarDeslocamento(ga, gb, w, h, raio) {
   return melhor;
 }
 
+/** Luminosidade abaixo da qual o preto esconde a cor da luz. */
+const PRETO = 12;
+
 const mediana = (arr) => { const c = Float32Array.from(arr).sort(); return c.length ? c[c.length >> 1] : 0; };
 
 export function desfocar(m, w, h, r) {
@@ -88,19 +91,27 @@ export function comparar(imgA: ImagemRGBA, imgB: ImagemRGBA, opcoes?: { limiar?:
   const { dx, dy } = estimarDeslocamento(bordas(la), bordas(lb), w, h, op.raio);
   const m = Math.max(Math.abs(dx), Math.abs(dy)) + 2;
 
-  const dL: number[] = [], dA: number[] = [], dB: number[] = [];
+  const luz = (ka: number, kb: number) => Math.min(1, Math.max(la.L[ka], lb.L[kb]) / PRETO);
+  const amostras: number[] = [], acesas: number[] = [];
   for (let y = m; y < h - m; y += 2)
     for (let x = m; x < w - m; x += 2) {
       const ka = y * w + x, kb = (y + dy) * w + (x + dx);
-      dL.push(lb.L[kb] - la.L[ka]); dA.push(lb.A[kb] - la.A[ka]); dB.push(lb.B[kb] - la.B[ka]);
+      amostras.push(ka);
+      if (luz(ka, kb) === 1) acesas.push(ka);
     }
+  const dL: number[] = [], dA: number[] = [], dB: number[] = [];
+  for (const ka of acesas.length > amostras.length * 0.05 ? acesas : amostras) {
+    const kb = ka + dy * w + dx;
+    dL.push(lb.L[kb] - la.L[ka]); dA.push(lb.A[kb] - la.A[ka]); dB.push(lb.B[kb] - la.B[ka]);
+  }
   const g = { L: mediana(dL), a: mediana(dA), b: mediana(dB) };
 
   const mapa = new Float32Array(w * h);
   for (let y = m; y < h - m; y++)
     for (let x = m; x < w - m; x++) {
       const ka = y * w + x, kb = (y + dy) * w + (x + dx);
-      mapa[ka] = Math.hypot(lb.L[kb] - la.L[ka] - g.L, lb.A[kb] - la.A[ka] - g.a, lb.B[kb] - la.B[ka] - g.b);
+      const p = luz(ka, kb);
+      mapa[ka] = Math.hypot(lb.L[kb] - la.L[ka] - g.L * p, lb.A[kb] - la.A[ka] - g.a * p, lb.B[kb] - la.B[ka] - g.b * p);
     }
   const suave = desfocar(mapa, w, h, 2);
 
@@ -124,7 +135,7 @@ export function comparar(imgA: ImagemRGBA, imgB: ImagemRGBA, opcoes?: { limiar?:
       const k = fila[ini++], x = k % w, y = (k / w) | 0;
       n++; somaE += mapa[k];
       const kb = (y + dy) * w + (x + dx);
-      if (kb >= 0 && kb < w * h) { sL += lb.L[kb] - la.L[k] - g.L; sA += lb.A[kb] - la.A[k] - g.a; sB += lb.B[kb] - la.B[k] - g.b; if (bb[kb] && !da[k]) eB++; if (ba[k] && !db[kb]) eA++; }
+      if (kb >= 0 && kb < w * h) { const p = luz(k, kb); sL += lb.L[kb] - la.L[k] - g.L * p; sA += lb.A[kb] - la.A[k] - g.a * p; sB += lb.B[kb] - la.B[k] - g.b * p; if (bb[kb] && !da[k]) eB++; if (ba[k] && !db[kb]) eA++; }
       if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
       for (const v of [k - 1, k + 1, k - w, k + w]) {
         if (v < 0 || v >= w * h || rotulo[v] || !mascara[v]) continue;

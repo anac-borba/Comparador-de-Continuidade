@@ -4,6 +4,7 @@ Todas as versões do projeto, da mais nova para a mais antiga.
 
 ## Próxima versão
 
+- Correção: em cena muito escura, a mudança de cor ou de força da luz não era avisada, porque o preto não muda. Agora a medida usa só a parte iluminada do quadro.
 - Novo visual, inspirado no visor de uma câmera de cinema: a imagem ocupa a tela, e os dados técnicos ficam no topo. A fonte agora é a Archivo, servida pelo próprio site.
 - Takes de exemplo novos: o laboratório de *Metrópolis* (1927) recriado na Previs, com figurino, posição da esfera e câmera diferentes.
 

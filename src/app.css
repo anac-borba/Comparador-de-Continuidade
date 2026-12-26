@@ -40,6 +40,7 @@ main.app{min-width:0}
 .tag{font-weight:600}
 .dica{color:var(--suave);margin:8px 0}
 input[type=range][hidden]{display:none}
+.grade-refs .dica{grid-column:1/-1}
 .grade-refs{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:4px;margin:10px 0;max-height:176px;overflow:auto}
 .mini-ref{aspect-ratio:2.2;background:#000 center/cover;border:0;padding:0;position:relative;overflow:hidden;align-items:flex-end;justify-content:flex-start}
 .mini-ref:hover:enabled{background-color:#000;outline:1px solid var(--acento);outline-offset:-1px}

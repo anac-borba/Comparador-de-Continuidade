@@ -54,3 +54,17 @@ test('mudança de exposição geral vira achado global, não região', () => {
   assert.equal(r.regioes.length, 0);
   assert.ok(r.achados.some((a) => a.codigo === 'mais-clara'), JSON.stringify(r.achados));
 });
+
+test('luz mais quente é avisada mesmo com quase todo o quadro preto', () => {
+  const escura = (azul: number) => {
+    const c = cena(320, 200);
+    for (let i = 0; i < c.data.length; i += 4) {
+      const x = (i / 4) % 320, aceso = x > 160 && x < 230;
+      c.data.set(aceso ? [150, 145, azul + (x % 9)] : [4, 4, 4], i);
+    }
+    return c;
+  };
+  const r = C.comparar(escura(140), escura(110));
+  assert.ok(r.achados.some((a) => a.codigo === 'mais-quente'), JSON.stringify(r.achados));
+  assert.equal(r.regioes.length, 0);
+});
