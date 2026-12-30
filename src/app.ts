@@ -29,14 +29,18 @@ const carregarImagem = (src: string) => new Promise<HTMLImageElement>((ok, erro)
 
 /** O Safari também não desenha o quadro de um vídeo que está fora da página, então lá ele entra escondido. */
 const SAFARI = /^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent);
-/** O Safari avisa que chegou ao ponto antes de trocar o quadro. Sem esta espera, o desenho sai com o quadro anterior. */
-const quadroNovo = (v: HTMLVideoElement) => {
+/** O Safari avisa que chegou ao ponto antes de trocar o quadro. Sem esperar o quadro do ponto pedido, o desenho sai com o anterior. */
+const quadroNovo = (v: HTMLVideoElement, s: number) => {
   if (!SAFARI || !('requestVideoFrameCallback' in v)) return Promise.resolve();
-  return new Promise<void>((ok) => { const fim = setTimeout(ok, 400); v.requestVideoFrameCallback(() => { clearTimeout(fim); ok(); }); });
+  return new Promise<void>((ok) => { 
+    const fim = setTimeout(ok, 1500);
+    const olhar = () => v.requestVideoFrameCallback((_, { mediaTime }) => { if (Math.abs(mediaTime - s) < 0.12) { clearTimeout(fim); ok(); } else olhar(); });
+    olhar();
+  });
 };
 function buscar(v: HTMLVideoElement, s: number) {
   return new Promise<void>((ok) => {
-    const quadro = quadroNovo(v);
+    const quadro = quadroNovo(v, s);
     const feito = () => { v.removeEventListener('seeked', feito); clearTimeout(limite); quadro.then(ok); };
     const limite = setTimeout(feito, 3000);
     v.addEventListener('seeked', feito);
