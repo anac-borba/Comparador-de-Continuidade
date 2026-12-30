@@ -27,9 +27,16 @@ function capturar(fonte: CanvasImageSource, w: number, h: number) {
 
 const carregarImagem = (src: string) => new Promise<HTMLImageElement>((ok, erro) => { const im = new Image(); im.onload = () => ok(im); im.onerror = erro; im.src = src; });
 
+const SAFARI = /^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent);
+/** O Safari avisa que chegou ao ponto antes de trocar o quadro. Sem esta espera, o desenho sai com o quadro anterior. */
+const quadroNovo = (v: HTMLVideoElement) => {
+  if (!SAFARI || !('requestVideoFrameCallback' in v)) return Promise.resolve();
+  return new Promise<void>((ok) => { const fim = setTimeout(ok, 400); v.requestVideoFrameCallback(() => { clearTimeout(fim); ok(); }); });
+};
 function buscar(v: HTMLVideoElement, s: number) {
   return new Promise<void>((ok) => {
-    const feito = () => { v.removeEventListener('seeked', feito); clearTimeout(limite); ok(); };
+    const quadro = quadroNovo(v);
+    const feito = () => { v.removeEventListener('seeked', feito); clearTimeout(limite); quadro.then(ok); };
     const limite = setTimeout(feito, 3000);
     v.addEventListener('seeked', feito);
     v.currentTime = Math.min(Math.max(0, s), Math.max(0, v.duration - 0.05));
