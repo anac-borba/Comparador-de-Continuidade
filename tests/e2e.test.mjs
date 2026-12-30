@@ -3,7 +3,11 @@ import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
-import { chromium } from 'playwright-core';
+import * as pw from 'playwright-core';
+
+const NAVEGADOR = process.env.NAVEGADOR ?? 'chromium';
+const CHROMIUM = { executablePath: process.env.CHROME_PATH ?? '/usr/bin/google-chrome' };
+const abrir = () => pw[NAVEGADOR].launch(NAVEGADOR === 'chromium' ? CHROMIUM : {});
 
 const TIPOS = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json', '.map': 'application/json' };
 const servir = (pasta) => new Promise((ok) => {
@@ -16,7 +20,7 @@ const servir = (pasta) => new Promise((ok) => {
 
 test('compara o exemplo, compara dois vídeos, varre os takes e salva no projeto', async () => {
   const servidor = await servir('site');
-  const b = await chromium.launch({ executablePath: process.env.CHROME_PATH ?? '/usr/bin/google-chrome' });
+  const b = await abrir();
   try {
     const p = await b.newPage({ bypassCSP: true, locale: 'pt-BR' });
     const erros = [];
@@ -47,7 +51,7 @@ test('compara o exemplo, compara dois vídeos, varre os takes e salva no projeto
 
 test('no modo claro, clicar na página não troca a visualização', async () => {
   const servidor = await servir('site');
-  const b = await chromium.launch({ executablePath: process.env.CHROME_PATH ?? '/usr/bin/google-chrome' });
+  const b = await abrir();
   try {
     const p = await b.newPage({ bypassCSP: true, locale: 'pt-BR', colorScheme: 'light' });
     await p.goto(`http://localhost:${servidor.address().port}/`);
