@@ -27,6 +27,7 @@ function capturar(fonte: CanvasImageSource, w: number, h: number) {
 
 const carregarImagem = (src: string) => new Promise<HTMLImageElement>((ok, erro) => { const im = new Image(); im.onload = () => ok(im); im.onerror = erro; im.src = src; });
 
+/** O Safari também não desenha o quadro de um vídeo que está fora da página, então lá ele entra escondido. */
 const SAFARI = /^((?!chrome|android|crios|fxios).)*safari/i.test(navigator.userAgent);
 /** O Safari avisa que chegou ao ponto antes de trocar o quadro. Sem esta espera, o desenho sai com o quadro anterior. */
 const quadroNovo = (v: HTMLVideoElement) => {
@@ -48,13 +49,16 @@ async function definir(lado: Lado, src: string, nome: string, video = false) {
     if (video) {
       const v = document.createElement('video');
       Object.assign(v, { src, muted: true, playsInline: true, preload: 'auto' });
+      if (SAFARI) { v.className = 'escondido'; document.body.append(v); }
       await new Promise((ok, erro) => { v.onloadeddata = ok; v.onerror = erro; });
       await buscar(v, v.duration / 2);
+      takes[lado]?.video?.remove();
       takes[lado] = { ...capturar(v, v.videoWidth, v.videoHeight), video: v, nome };
       const tempo = $<HTMLInputElement>('t' + lado);
       tempo.max = String(v.duration); tempo.value = String(v.duration / 2); tempo.hidden = false;
     } else {
       const im = await carregarImagem(src);
+      takes[lado]?.video?.remove();
       takes[lado] = { ...capturar(im, im.naturalWidth, im.naturalHeight), nome };
       $('t' + lado).hidden = true;
     }

@@ -25,6 +25,7 @@ test('compara o exemplo, compara dois vídeos, varre os takes e salva no projeto
     const p = await b.newPage({ bypassCSP: true, locale: 'pt-BR' });
     const erros = [];
     p.on('pageerror', (e) => erros.push(e.message));
+    if (NAVEGADOR !== 'chromium') p.on('console', (m) => console.log(NAVEGADOR, m.type(), m.text().slice(0, 300)));
     await p.goto(`http://localhost:${servidor.address().port}/`);
     await p.waitForSelector('html[data-pronto]');
     await p.click('#exemplo');
