@@ -38,7 +38,7 @@ test('compara o exemplo, compara dois vídeos, varre os takes e salva no projeto
     await p.setInputFiles('#fA', 'tests/fixtures/takeA.webm');
     await p.setInputFiles('#fB', 'tests/fixtures/takeB.webm');
     await p.waitForSelector('#varrer:not([hidden])');
-    await p.waitForFunction(() => [...document.querySelectorAll('#regioes li')].some((li) => /apareceu/.test(li.textContent)))
+    await p.waitForFunction(() => [...document.querySelectorAll('#regioes li')].some((li) => /(apareceu|diferente).* [6-9][.,]\d% do quadro.*Alta/s.test(li.textContent)))
       .catch(async (e) => { console.log(await p.evaluate(() => [...document.querySelectorAll('#achados, #regioes')].map((x) => x.innerText).join('\n---\n'))); throw e; });
     await p.click('#varrer');
     await p.waitForFunction(() => document.querySelectorAll('.pontos button').length === 8, null, { timeout: 60000 });
