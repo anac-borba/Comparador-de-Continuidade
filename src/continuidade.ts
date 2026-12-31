@@ -1,6 +1,6 @@
 export type TipoDiferenca = 'apareceu' | 'sumiu' | 'cor' | 'mais-claro' | 'mais-escuro';
 export type Gravidade = 'alta' | 'media' | 'baixa';
-export interface Regiao { x: number; y: number; w: number; h: number; area: number; deltaE: number; tipo: TipoDiferenca; gravidade?: Gravidade }
+export interface Regiao { x: number; y: number; w: number; h: number; area: number; deltaE: number; tipo: TipoDiferenca; gravidade?: Gravidade; /** A superfície é a mesma nos dois takes, e só a luz sobre ela mudou. */ soLuz?: boolean }
 export interface Achado { codigo: 'camera' | 'mais-clara' | 'mais-escura' | 'mais-quente' | 'mais-fria'; valor: number }
 export interface ImagemRGBA { width: number; height: number; data: ArrayLike<number> }
 const LARGURA_TRABALHO = 480;
@@ -125,17 +125,20 @@ export function comparar(imgA: ImagemRGBA, imgB: ImagemRGBA, opcoes?: { limiar?:
   const ba = new Uint8Array(w * h), bb = new Uint8Array(w * h);
   for (let k = 0; k < w * h; k++) { ba[k] = +(ga[k] > T); bb[k] = +(gb[k] > T); }
   const dilatar = (b) => { const o = new Uint8Array(w * h); for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const k = y * w + x; o[k] = b[k] | b[k - 1] | b[k + 1] | b[k - w] | b[k + w] | b[k - w - 1] | b[k - w + 1] | b[k + w - 1] | b[k + w + 1]; } return o; };
+  const relevo = ({ L }: { L: Float32Array }) => { const fundo = desfocar(L, w, h, 4); return L.slice(0, w * h).map((v, k) => v - fundo[k]); };
+  const xa = relevo(la), xb = relevo(lb);
   const da = dilatar(ba), db = dilatar(bb);
   for (let k0 = 0; k0 < w * h; k0++) {
     if (!mascara[k0] || rotulo[k0]) continue;
     const id = regioes.length + 1;
     let ini = 0, fim = 0; fila[fim++] = k0; rotulo[k0] = id;
+    let ta = 0, tb = 0, tab = 0;
     let x0 = w, y0 = h, x1 = 0, y1 = 0, n = 0, somaE = 0, sL = 0, sA = 0, sB = 0, eA = 0, eB = 0;
     while (ini < fim) {
       const k = fila[ini++], x = k % w, y = (k / w) | 0;
       n++; somaE += mapa[k];
       const kb = (y + dy) * w + (x + dx);
-      if (kb >= 0 && kb < w * h) { const p = luz(k, kb); sL += lb.L[kb] - la.L[k] - g.L * p; sA += lb.A[kb] - la.A[k] - g.a * p; sB += lb.B[kb] - la.B[k] - g.b * p; if (bb[kb] && !da[k]) eB++; if (ba[k] && !db[kb]) eA++; }
+      if (kb >= 0 && kb < w * h) { const p = luz(k, kb); sL += lb.L[kb] - la.L[k] - g.L * p; sA += lb.A[kb] - la.A[k] - g.a * p; sB += lb.B[kb] - la.B[k] - g.b * p; ta += xa[k] * xa[k]; tb += xb[kb] * xb[kb]; tab += xa[k] * xb[kb]; if (bb[kb] && !da[k]) eB++; if (ba[k] && !db[kb]) eA++; }
       if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
       for (const v of [k - 1, k + 1, k - w, k + w]) {
         if (v < 0 || v >= w * h || rotulo[v] || !mascara[v]) continue;
@@ -152,14 +155,17 @@ export function comparar(imgA: ImagemRGBA, imgB: ImagemRGBA, opcoes?: { limiar?:
     else if (eA > minimo && eA > 2 * eB) tipo = 'sumiu';
     else if (mC > Math.abs(mL)) tipo = 'cor';
     else tipo = mL > 0 ? 'mais-claro' : 'mais-escuro';
+    const textura = Math.sqrt(ta * tb) / n, semelhanca = tab / Math.max(1e-6, Math.sqrt(ta * tb));
+    const soLuz = tipo.startsWith('mais-') && textura > 2 && semelhanca > 0.6;
     const e = la.escala;
     regioes.push({
       x: Math.round(x0 * e), y: Math.round(y0 * e), w: Math.round((x1 - x0 + 1) * e), h: Math.round((y1 - y0 + 1) * e),
-      area: fracao, deltaE: somaE / n, tipo,
+      area: fracao, deltaE: somaE / n, tipo, ...(soLuz ? { soLuz } : {}),
     });
   }
-  regioes.forEach((r) => { const s = r.area * r.deltaE; r.gravidade = s > 1.2 ? 'alta' : s > 0.35 ? 'media' : 'baixa'; });
-  regioes.sort((p, q) => q.area * q.deltaE - p.area * p.deltaE);
+  regioes.forEach((r) => { const s = r.area * r.deltaE; r.gravidade = s > 1.2 && !r.soLuz ? 'alta' : s > 0.35 ? 'media' : 'baixa'; });
+  const ordem = { alta: 0, media: 1, baixa: 2 };
+  regioes.sort((p, q) => ordem[p.gravidade!] - ordem[q.gravidade!] || q.area * q.deltaE - p.area * p.deltaE);
 
   const achados: Achado[] = [];
   const px = Math.hypot(dx, dy) * la.escala;

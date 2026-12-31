@@ -42,6 +42,21 @@ test('figurino com outra cor', () => {
   assert.equal(r.regioes[0].tipo, 'cor');
 });
 
+test('a luz que muda sobre a mesma superfície é menos grave que uma troca de cor', () => {
+  const parede = (ganho: number, listra = 8) => {
+    const c = cena(320, 200);
+    for (let y = 20; y < 150; y++) for (let x = 170; x < 300; x++) {
+      const i = (y * 320 + x) * 4, v = (70 + (((x / listra) | 0) % 2) * 40 + ((y / 11) | 0) % 2 * 20) * ganho;
+      c.data[i] = v; c.data[i + 1] = v * 0.85; c.data[i + 2] = v * 0.6;
+    }
+    return c;
+  };
+  const luz = C.comparar(parede(1), parede(1.45)).regioes[0];
+  assert.equal(luz.tipo, 'mais-claro');
+  assert.equal(luz.soLuz, true);
+  assert.equal(luz.gravidade, 'media');
+});
+
 test('câmera deslocada é compensada e informada', () => {
   const r = C.comparar(cena(320, 200), cena(320, 200, { deslocX: 6 }));
   assert.equal(r.deslocamento.dx, 6);
