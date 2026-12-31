@@ -20,7 +20,7 @@ Faz parte do **[Projeto Lumière](https://anac-borba.github.io/projeto-lumiere/)
 ## Novo na versão 2.0
 
 - **Takes em vídeo.** Escolha o quadro de cada take ou varra os dois vídeos em 8 pontos e veja onde estão as diferenças.
-- **Precisão medida.** Num conjunto sintético de 300 pares com mudanças conhecidas, encontra **94%** das mudanças e **86%** dos apontamentos estão certos; a câmera fora da marca é detectada em 100% dos casos, sem alarme falso. Resultado completo em [`eval/sintetico.md`](eval/sintetico.md) (`npm run sintetico`).
+- **Precisão medida.** Num conjunto sintético de 300 pares com mudanças conhecidas, encontra **94%** das mudanças e **86%** dos apontamentos estão certos; a câmera fora da marca é detectada em 100% dos casos, sem alarme falso. Resultado completo em [`eval/sintetico.md`](eval/sintetico.md) (`npm run sintetico`). Falta medir com takes gravados de verdade: o roteiro está em [`eval/GRAVACAO.md`](eval/GRAVACAO.md).
 - **Projeto Lumière.** Salva os takes e as diferenças no projeto e usa quadros das outras ferramentas como take.
 
 ## O que ela encontra
