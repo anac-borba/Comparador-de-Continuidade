@@ -88,7 +88,8 @@ test('câmera ao vivo: captura os dois takes, compara, desliga a câmera e avisa
         return c.captureStream(25);
       };
       if (!navigator.mediaDevices) Object.defineProperty(navigator, 'mediaDevices', { value: {} });
-      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', { value: falsa, configurable: true });
+      window.midiaDoTeste = navigator.mediaDevices;
+      Object.defineProperty(window.MediaDevices?.prototype ?? navigator.mediaDevices, 'getUserMedia', { value: falsa, configurable: true });
     });
     await p.goto(endereco);
     await p.waitForSelector('html[data-pronto]');
@@ -110,7 +111,8 @@ test('câmera ao vivo: captura os dois takes, compara, desliga a câmera e avisa
     const sem = await b.newPage({ locale: 'pt-BR' });
     await sem.addInitScript(() => {
       if (!navigator.mediaDevices) Object.defineProperty(navigator, 'mediaDevices', { value: {} });
-      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', { value: async () => { throw new DOMException('não', 'NotAllowedError'); }, configurable: true });
+      window.midiaDoTeste = navigator.mediaDevices;
+      Object.defineProperty(window.MediaDevices?.prototype ?? navigator.mediaDevices, 'getUserMedia', { value: async () => { throw new DOMException('não', 'NotAllowedError'); }, configurable: true });
     });
     await sem.goto(endereco);
     await sem.waitForSelector('html[data-pronto]');
