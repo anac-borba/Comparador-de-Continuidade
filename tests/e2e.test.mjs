@@ -159,6 +159,7 @@ test('pessoas à parte, situação de cada diferença, área ignorada, vários t
     assert.equal(salvo.take, 2); assert.ok(salvo.diferencas.some((d) => d.situacao === 'erro' && d.nota === 'A garrafa saiu da mesa'));
 
     await p.click('#marcarArea');
+    await p.evaluate(() => scrollTo(0, 0));
     const q = await p.locator('#tela').boundingBox();
     await p.mouse.move(q.x + 2, q.y + 2); await p.mouse.down(); await p.mouse.move(q.x + q.width - 2, q.y + q.height - 2, { steps: 4 }); await p.mouse.up();
     await p.waitForFunction(() => document.querySelectorAll('#regioes li').length === 0);
