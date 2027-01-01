@@ -71,12 +71,23 @@ test('no modo claro, clicar na página não troca a visualização', async () =>
   }
 });
 
-test('câmera ao vivo: captura os dois takes, compara, desliga a câmera e avisa quando não há permissão', { skip: NAVEGADOR !== 'chromium', timeout: 90000 }, async () => {
+test('câmera ao vivo: captura os dois takes, compara, desliga a câmera e avisa quando não há permissão', { timeout: 90000 }, async () => {
   const servidor = await servir('site');
-  const b = await pw.chromium.launch({ ...CHROMIUM, args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
+  const b = await pw[NAVEGADOR].launch(NAVEGADOR === 'chromium' ? { ...CHROMIUM, args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] } : {});
   try {
     const endereco = `http://localhost:${servidor.address().port}/`, p = await b.newPage({ locale: 'pt-BR', viewport: { width: 1200, height: 800 } }), erros = [];
     p.on('pageerror', (e) => erros.push(e.message));
+    if (NAVEGADOR !== 'chromium') await p.addInitScript(() => {
+      const falsa = async () => {
+        const c = document.createElement('canvas'), g = c.getContext('2d');
+        c.width = 640; c.height = 360;
+        let n = 0;
+        setInterval(() => { g.fillStyle = '#456'; g.fillRect(0, 0, 640, 360); g.fillStyle = '#fc8'; g.fillRect(200 + (n++ % 4), 80, 160, 200); }, 40);
+        return c.captureStream(25);
+      };
+      if (!navigator.mediaDevices) Object.defineProperty(navigator, 'mediaDevices', { value: {} });
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', { value: falsa, configurable: true });
+    });
     await p.goto(endereco);
     await p.waitForSelector('html[data-pronto]');
     await p.click('#abrirCamera');
@@ -95,7 +106,10 @@ test('câmera ao vivo: captura os dois takes, compara, desliga a câmera e avisa
     assert.ok(await p.isVisible('#miniB') && await p.isEnabled('#salvar'));
 
     const sem = await b.newPage({ locale: 'pt-BR' });
-    await sem.addInitScript(() => { navigator.mediaDevices.getUserMedia = async () => { throw new DOMException('não', 'NotAllowedError'); }; });
+    await sem.addInitScript(() => {
+      if (!navigator.mediaDevices) Object.defineProperty(navigator, 'mediaDevices', { value: {} });
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', { value: async () => { throw new DOMException('não', 'NotAllowedError'); }, configurable: true });
+    });
     await sem.goto(endereco);
     await sem.waitForSelector('html[data-pronto]');
     await sem.click('#abrirCamera');

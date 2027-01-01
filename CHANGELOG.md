@@ -6,6 +6,7 @@ Todas as versões do projeto, da mais nova para a mais antiga.
 
 - **Câmera ao vivo.** O take 1 fica por cima da imagem da câmera, transparente, em contorno ou alternando, para pôr ator, objeto e tripé de volta no lugar antes de gravar. A ferramenta avisa para que lado mover a câmera. Nada é gravado nem enviado.
 - Correção: o site guardado para uso sem internet agora se renova com qualquer arquivo que mude, não só com o código.
+- A câmera ao vivo agora é testada também no Firefox e no WebKit, o motor do Safari.
 
 ## 2.6.0 — 2027-01-01
 
