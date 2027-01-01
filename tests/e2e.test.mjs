@@ -81,6 +81,8 @@ test('câmera ao vivo: captura os dois takes, compara, desliga a câmera e avisa
       const falsa = async () => {
         const c = document.createElement('canvas'), g = c.getContext('2d');
         c.width = 640; c.height = 360;
+        c.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;pointer-events:none';
+        document.body.append(c);
         let n = 0;
         setInterval(() => { g.fillStyle = '#456'; g.fillRect(0, 0, 640, 360); g.fillStyle = '#fc8'; g.fillRect(200 + (n++ % 4), 80, 160, 200); }, 40);
         return c.captureStream(25);
