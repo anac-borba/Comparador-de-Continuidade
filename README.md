@@ -1,10 +1,12 @@
 # Continuidade
 
 [![Testes](https://github.com/anac-borba/Comparador-de-Continuidade/actions/workflows/testes.yml/badge.svg)](https://github.com/anac-borba/Comparador-de-Continuidade/actions/workflows/testes.yml)
-![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6)
 ![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-555)
 
 *Read in English: [README.en.md](README.en.md)*
+
+**Situação:** estável e completo. Daqui para a frente, só correções.
 
 Ferramenta para cinema que compara dois takes do mesmo plano e aponta o que mudou entre eles: um objeto que apareceu ou sumiu, um figurino com outra cor, a luz diferente, a câmera fora da marca. Roda inteira no navegador, sem enviar as imagens para nenhum servidor.
 
@@ -40,7 +42,7 @@ flowchart LR
   t1["Take 1"] & t2["Take 2"] --> lab["Redução e Lab"] --> al["Alinhamento<br/>por bordas"] --> glob["Diferença global<br/>exposição e cor"] --> loc["Diferença local<br/>ΔE em regiões"] --> cls["Classificação<br/>apareceu, sumiu, cor"]
 ```
 
-O algoritmo está em [`continuidade.js`](continuidade.js), sem bibliotecas:
+O algoritmo está em [`src/continuidade.ts`](src/continuidade.ts), sem bibliotecas:
 
 1. **Redução e Lab.** As duas imagens são reduzidas para 480 px de largura e convertidas para o espaço de cor Lab, em que distâncias correspondem melhor à percepção humana.
 2. **Alinhamento.** O deslocamento da câmera é estimado comparando mapas de bordas, que não mudam com a luz, em todas as translações possíveis dentro de um raio.

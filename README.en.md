@@ -1,10 +1,12 @@
 # Continuity Checker
 
 [![Tests](https://github.com/anac-borba/Comparador-de-Continuidade/actions/workflows/testes.yml/badge.svg)](https://github.com/anac-borba/Comparador-de-Continuidade/actions/workflows/testes.yml)
-![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6)
 ![MIT license](https://img.shields.io/badge/license-MIT-555)
 
 *Leia em português: [README.md](README.md)*
+
+**Status:** stable and complete. From here on, fixes only.
 
 A film tool that compares two takes of the same shot and points out what changed between them: an object that appeared or vanished, a costume in another color, different light, a camera off its mark. It runs entirely in the browser and never sends the images to a server.
 
@@ -39,7 +41,7 @@ flowchart LR
   t1["Take 1"] & t2["Take 2"] --> lab["Downscale and Lab"] --> al["Alignment<br/>by edges"] --> glob["Global difference<br/>exposure and color"] --> loc["Local difference<br/>ΔE by region"] --> cls["Classification<br/>appeared, gone, color"]
 ```
 
-The algorithm is in [`continuidade.js`](continuidade.js), with no libraries:
+The algorithm is in [`src/continuidade.ts`](src/continuidade.ts), with no libraries:
 
 1. **Downscaling and Lab.** Both images are reduced to 480 px wide and converted to the Lab color space, where distances match human perception more closely.
 2. **Alignment.** The camera shift is estimated by comparing edge maps, which do not change with the light, across every translation within a radius.

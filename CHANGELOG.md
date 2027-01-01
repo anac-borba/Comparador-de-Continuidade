@@ -2,8 +2,9 @@
 
 Todas as versões do projeto, da mais nova para a mais antiga.
 
-## Próxima versão
+## 2.6.0 — 2027-01-01
 
+- Quem recebe o link da ferramenta no LinkedIn ou no WhatsApp vê uma imagem dela.
 - Quando só a luz muda sobre a mesma superfície, a diferença deixa de aparecer como alta. A comparação olha se a textura continua a mesma nos dois takes.
 - Correção: em cena muito escura, a mudança de cor ou de força da luz não era avisada, porque o preto não muda. Agora a medida usa só a parte iluminada do quadro.
 - Novo visual, inspirado no visor de uma câmera de cinema: a imagem ocupa a tela, e os dados técnicos ficam no topo. A fonte agora é a Archivo, servida pelo próprio site.
