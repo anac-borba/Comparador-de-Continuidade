@@ -13,6 +13,7 @@ main.app{min-width:0}
 .modos button:hover:enabled{background:none;color:var(--texto)}
 .modos button.ativo{color:var(--texto);font-weight:650;box-shadow:inset 0 -2px var(--texto)}
 .botoes-entrada{display:flex;gap:8px}
+.app button[hidden]{display:none}
 .palco{background:#000;display:grid;justify-items:center}
 #visor{position:relative;overflow:hidden;user-select:none;touch-action:none;width:min(100%,calc((100vh - 330px)*var(--ar,2.39)));min-height:200px;color:#fff}
 #visor canvas{display:block;width:100%;height:auto}
@@ -49,4 +50,22 @@ input[type=range][hidden]{display:none}
 .campo label{color:var(--suave)}
 @media (max-width:900px){.entradas,.resultado,#varredura{padding-inline:18px}.modos{margin-left:0}.resultado{grid-template-columns:minmax(0,1fr)}#visor{min-height:0}}
 
+#aoVivo{background:#000;color:#fff}
+#aoVivo[hidden],.palco[hidden],.modos[hidden]{display:none}
+#aoVivo .cena{position:relative;margin:auto;width:min(100%,calc((100vh - 250px)*var(--ar,1.78)));aspect-ratio:var(--ar,1.78);overflow:hidden;background:#000}
+#aoVivo video,#sobreposto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#sobreposto[hidden]{display:none}
+#sobreposto{pointer-events:none}
+#guia{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);margin:0;padding:6px 14px;background:rgba(0,0,0,.72);color:#fff;font-weight:600;white-space:nowrap}
+#guia.igual{background:#fff;color:#000}
+#aoVivo .controles{display:flex;align-items:center;flex-wrap:wrap;gap:12px 28px;padding:14px 28px;background:var(--fundo);color:var(--texto)}
+.sobre-modo{display:grid;grid-auto-flow:column;padding:3px;background:var(--painel2)}
+.sobre-modo[hidden],.forca[hidden]{display:none}
+.sobre-modo button{border:0;background:none;color:var(--suave);padding:5px 12px}
+.sobre-modo button[aria-pressed=false]:hover:enabled{background:none;color:var(--texto)}
+.sobre-modo button[aria-pressed=true]{background:var(--acento);color:var(--sobre-acento);font-weight:600}
+.forca{display:flex;align-items:center;gap:12px;color:var(--suave)}
+.forca input{width:150px}
+#aoVivo .acoes{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
+@media (max-width:900px){#aoVivo .controles{padding-inline:18px}#aoVivo .acoes{margin-left:0;width:100%}#aoVivo .acoes .primario{flex:1 1 100%;min-height:48px;order:-1}.forca,.forca input{flex:1}#aoVivo .cena{width:min(100%,calc(64vh*var(--ar,1.78)))}}
 .escondido{position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none}

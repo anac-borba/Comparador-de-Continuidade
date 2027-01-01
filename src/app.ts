@@ -1,6 +1,7 @@
 import { addToProject, novoId, type Projeto } from 'cor-cinema';
 import { esc, imagem, iniciar, t, idiomaAtual, avisar, obterProjeto, atualizarProjeto, aoMudarProjeto, planoDoEndereco } from '../lumiere-ui/ui';
 import { comparar, type Regiao, type Achado } from './continuidade';
+import { criarAoVivo } from './aovivo';
 import { TEXTOS } from './textos';
 
 type Lado = 'A' | 'B';
@@ -13,9 +14,10 @@ const COR: Record<string, string> = { alta: 'var(--texto)', media: 'var(--suave)
 const COR_CANVAS: Record<string, string> = { alta: '#ffffff', media: '#ffffff', baixa: '#ffffff' };
 const takes: { A: Take | null; B: Take | null; Bn: Take | null } = { A: null, B: null, Bn: null };
 let resultado: Resultado | null = null;
+let aoVivo: ReturnType<typeof criarAoVivo> | null = null;
 let modo = 'cortina', cortina = 0.5, selecionada = -1;
 
-iniciar({ ferramenta: 'continuidade', titulo: { pt: 'Continuidade', en: 'Continuity' }, textos: TEXTOS, offline: './sw.js', aoTrocarIdioma: () => { desenharLista(); listarProjeto(obterProjeto()); } });
+iniciar({ ferramenta: 'continuidade', titulo: { pt: 'Continuidade', en: 'Continuity' }, textos: TEXTOS, offline: './sw.js', aoTrocarIdioma: () => { aoVivo?.atualizar(); desenharLista(); listarProjeto(obterProjeto()); } });
 
 function capturar(fonte: CanvasImageSource, w: number, h: number) {
   const e = Math.min(1, LARGURA_MAX / w), cv = document.createElement('canvas');
@@ -67,6 +69,11 @@ async function definir(lado: Lado, src: string, nome: string, video = false) {
       $('t' + lado).hidden = true;
     }
   } catch { avisar(t('erroArquivo')); return; }
+  aoVivo?.atualizar();
+  usarTake(lado);
+}
+
+function usarTake(lado: Lado) {
   const mini = $<HTMLImageElement>('mini' + lado);
   mini.src = takes[lado]!.canvas.toDataURL('image/jpeg', 0.6); mini.hidden = false;
   $('varrer').hidden = !(takes.A?.video && takes.B?.video);
@@ -232,6 +239,20 @@ $('salvar').addEventListener('click', () => {
 });
 $('exemplo').addEventListener('click', async () => { await definir('A', 'exemplos/take1.jpg', 'take1'); await definir('B', 'exemplos/take2.jpg', 'take2'); });
 $('varrer').addEventListener('click', varrer);
+aoVivo = criarAoVivo({
+  take1: () => takes.A?.canvas ?? null,
+  capturado: (lado, quadro) => {
+    takes[lado]?.video?.remove();
+    takes[lado] = { ...capturar(quadro, quadro.width, quadro.height), nome: t('nomeAoVivo', { h: new Date().toLocaleTimeString(idiomaAtual() === 'pt' ? 'pt-BR' : 'en-US', { hour: '2-digit', minute: '2-digit' }) }) };
+    $('t' + lado).hidden = true;
+    usarTake(lado);
+  },
+  aoAbrir: (aberta) => {
+    document.querySelector<HTMLElement>('.palco')!.hidden = aberta;
+    document.querySelector<HTMLElement>('.modos')!.hidden = aberta;
+    $('abrirCamera').setAttribute('aria-pressed', String(aberta));
+  },
+});
 document.querySelectorAll<HTMLElement>('[data-visao]').forEach((b) => b.addEventListener('click', () => {
   modo = b.dataset.visao!;
   document.querySelectorAll('[data-visao]').forEach((x) => x.classList.toggle('ativo', x === b));

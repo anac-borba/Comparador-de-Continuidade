@@ -36,9 +36,17 @@
       <button data-visao="a">Take 1</button>
       <button data-visao="b" data-t="modoB"></button>
     </div>
-    <div class="botoes-entrada"><button id="varrer" hidden data-t="varrer"></button><button id="exemplo" data-t="exemplo"></button></div>
+    <div class="botoes-entrada"><button id="varrer" hidden data-t="varrer"></button><button id="abrirCamera" data-t="abrirCamera"></button><button id="exemplo" data-t="exemplo"></button></div>
   </div>
   <div class="palco"><div id="visor"><div class="vazio" data-t="vazio"></div><canvas id="tela" hidden></canvas><div id="cortina"></div><span class="rot esq" id="rA">Take 1</span><span class="rot dir" id="rB">Take 2</span></div></div>
+  <section id="aoVivo" hidden data-t-aria="abrirCamera">
+    <div class="cena"><video id="camera" muted playsinline autoplay></video><canvas id="sobreposto" hidden></canvas><p id="guia" role="status" hidden></p></div>
+    <div class="controles">
+      <div class="sobre-modo" id="modoSobre" role="group" data-t-aria="modoSobre" hidden><button data-sobre="transparente" aria-pressed="true" data-t="sobreTransparente"></button><button data-sobre="contorno" aria-pressed="false" data-t="sobreContorno"></button><button data-sobre="alternar" aria-pressed="false" data-t="sobreAlternar"></button></div>
+      <div class="forca" id="campoForca" hidden><label for="forca" data-t="forca"></label><input type="range" id="forca" min="10" max="90" value="50"></div>
+      <div class="acoes"><button id="virarCamera" hidden data-t="virarCamera"></button><button id="refazerTake1" hidden data-t="refazerTake1"></button><button id="fecharCamera" data-t="fecharCamera"></button><button id="capturar" class="primario" disabled></button></div>
+    </div>
+  </section>
   <div id="varredura" hidden></div>
   <div class="resultado">
     <section><h2 data-t="diferencasEncontradas"></h2><ul id="regioes"></ul></section>

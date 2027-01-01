@@ -70,3 +70,37 @@ test('no modo claro, clicar na página não troca a visualização', async () =>
     servidor.close();
   }
 });
+
+test('câmera ao vivo: captura os dois takes, compara, desliga a câmera e avisa quando não há permissão', { skip: NAVEGADOR !== 'chromium', timeout: 90000 }, async () => {
+  const servidor = await servir('site');
+  const b = await pw.chromium.launch({ ...CHROMIUM, args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] });
+  try {
+    const endereco = `http://localhost:${servidor.address().port}/`, p = await b.newPage({ locale: 'pt-BR', viewport: { width: 1200, height: 800 } }), erros = [];
+    p.on('pageerror', (e) => erros.push(e.message));
+    await p.goto(endereco);
+    await p.waitForSelector('html[data-pronto]');
+    await p.click('#abrirCamera');
+    await p.waitForSelector('#capturar:enabled');
+    assert.equal(await p.textContent('#capturar'), 'Capturar o take 1');
+    assert.ok(!(await p.isVisible('#sobreposto')));
+    await p.click('#capturar');
+    await p.waitForSelector('#sobreposto:visible');
+    assert.equal(await p.textContent('#capturar'), 'Capturar o take 2');
+    for (const m of ['contorno', 'alternar', 'transparente']) await p.click(`[data-sobre=${m}]`);
+    const faixa = await p.evaluateHandle(() => document.getElementById('camera').srcObject.getTracks()[0]);
+    await p.click('#capturar');
+    await p.waitForSelector('#tela:visible');
+    assert.ok(!(await p.isVisible('#aoVivo')));
+    assert.equal(await faixa.evaluate((f) => f.readyState), 'ended', 'a câmera desliga');
+    assert.ok(await p.isVisible('#miniB') && await p.isEnabled('#salvar'));
+
+    const sem = await b.newPage({ locale: 'pt-BR' });
+    await sem.addInitScript(() => { navigator.mediaDevices.getUserMedia = async () => { throw new DOMException('não', 'NotAllowedError'); }; });
+    await sem.goto(endereco);
+    await sem.waitForSelector('html[data-pronto]');
+    await sem.click('#abrirCamera');
+    await sem.waitForFunction(() => /não liberou a câmera/.test(document.querySelector('.lm-aviso')?.textContent ?? ''));
+    assert.ok(!(await sem.isVisible('#aoVivo')));
+    assert.deepEqual(erros, []);
+  } finally { await b.close(); servidor.close(); }
+});

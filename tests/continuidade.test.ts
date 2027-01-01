@@ -1,3 +1,4 @@
+import { aconselhar, encaixar, niveis } from '../src/guia';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as C from '../src/continuidade.ts';
@@ -82,4 +83,26 @@ test('luz mais quente é avisada mesmo com quase todo o quadro preto', () => {
   const r = C.comparar(escura(140), escura(110));
   assert.ok(r.achados.some((a) => a.codigo === 'mais-quente'), JSON.stringify(r.achados));
   assert.equal(r.regioes.length, 0);
+});
+
+test('câmera ao vivo: diz para que lado levar a câmera e reconhece o enquadramento igual', () => {
+  const cenaDeslocada = (ox: number, oy: number) => {
+    const w = 480, h = 270, data = new Uint8ClampedArray(w * h * 4);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const u = x - ox, v = y - oy, dentro = (a: number, b: number, c: number, d: number) => u > a && u < c && v > b && v < d;
+      const c = dentro(90, 60, 170, 210) ? [200, 90, 60] : dentro(260, 130, 400, 180) ? [70, 110, 190] : dentro(330, 40, 360, 120) ? [230, 220, 190] : [60 + u / 12, 62, 70];
+      data.set([...c, 255], (y * w + x) * 4);
+    }
+    return niveis({ width: w, height: h, data });
+  };
+  const take1 = cenaDeslocada(0, 0), olhar = (x: number, y: number) => encaixar(take1, cenaDeslocada(x, y));
+  assert.equal(aconselhar(olhar(0, 0)), 'igual');
+  const r = olhar(36, 6);
+  assert.ok(Math.abs(r.dx - 36 / 480) < 0.006 && Math.abs(r.dy - 6 / 480) < 0.006, JSON.stringify(r));
+  assert.equal(aconselhar(r), 'direita');
+  assert.equal(aconselhar(olhar(-24, 0)), 'esquerda');
+  assert.equal(aconselhar(olhar(4, 30)), 'baixo');
+  assert.equal(aconselhar(olhar(0, -20)), 'cima');
+  const nada = niveis({ width: 480, height: 270, data: new Uint8ClampedArray(480 * 270 * 4).fill(40) });
+  assert.equal(aconselhar(encaixar(take1, nada)), null);
 });
