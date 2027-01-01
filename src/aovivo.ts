@@ -83,7 +83,8 @@ export function criarAoVivo({ take1, capturado, guardar, aoAbrir }: Opcoes) {
       if (meu !== pedido) { novo.getTracks().forEach((f) => f.stop()); return; }
       fluxo = novo;
       video.srcObject = novo;
-      await Promise.race([video.play(), new Promise((ok) => video.addEventListener('loadeddata', ok, { once: true }))]);
+      video.muted = true;
+      await new Promise<void>((ok) => { video.addEventListener('loadeddata', () => ok(), { once: true }); video.play().then(ok, () => setTimeout(() => video.play().then(ok, () => undefined), 300)); });
       if (meu !== pedido) return;
       atualizar();
       ($('capturar') as HTMLButtonElement).disabled = ($('guardarFoto') as HTMLButtonElement).disabled = false;
