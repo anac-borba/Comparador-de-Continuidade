@@ -1,5 +1,6 @@
 import { addToProject, novoId, type Projeto } from 'cor-cinema';
 import { esc, imagem, iniciar, t, idiomaAtual, avisar, baixar, obterProjeto, atualizarProjeto, aoMudarProjeto, planoDoEndereco } from '../lumiere-ui/ui';
+import { criarTour } from '../lumiere-ui/tour';
 import { comparar, type Area, type Regiao, type Achado } from './continuidade';
 import { gerarPdf, dataUrlParaBytes, type QuadroPdf } from './pdf';
 import { criarAoVivo } from './aovivo';
@@ -23,6 +24,12 @@ let ativo = 0, areas: Area[] = [], marcandoArea = false, rascunho: Area | null =
 let modo = 'cortina', cortina = 0.5, selecionada = -1;
 
 iniciar({ ferramenta: 'continuidade', titulo: { pt: 'Continuidade', en: 'Continuity' }, textos: TEXTOS, offline: './sw.js', aoTrocarIdioma: () => { aoVivo?.atualizar(); desenharLista(); desenharSerie(); listarProjeto(obterProjeto()); } });
+criarTour('continuidade', [
+  { alvo: '#zA', pt: 'Abra aqui o primeiro take, em foto ou vídeo.', en: 'Open the first take here, photo or video.' },
+  { alvo: '#zB', pt: 'E aqui o segundo. A comparação começa sozinha.', en: 'And the second one here. The comparison starts by itself.' },
+  { alvo: '#abrirCamera', pt: 'No set, a câmera ao vivo mostra o take 1 por cima para você repetir a cena igual.', en: 'On set, the live camera overlays take 1 so you can match the scene.' },
+  { alvo: '#exemplo', pt: 'Sem takes em mãos? Veja com o exemplo.', en: 'No takes at hand? Try the example.' },
+]);
 
 function capturar(fonte: CanvasImageSource, w: number, h: number) {
   const e = Math.min(1, LARGURA_MAX / w), cv = document.createElement('canvas');

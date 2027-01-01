@@ -2,6 +2,17 @@
 
 Todas as versões do projeto, da mais nova para a mais antiga.
 
+## 2.8.0 — 2027-01-01
+
+- **Pessoas separadas dos objetos.** Uma rede neural que roda no navegador acha as pessoas, e a mudança na posição de um ator deixa de se misturar com a de um objeto.
+- **Mais de dois takes** na mesma comparação.
+- Cada diferença pode ser marcada como erro, proposital ou ignorada, e áreas da imagem podem ficar de fora.
+- Mudança de luz aparece separada das outras.
+- **Lista de conferência** por cena, com figurino, cabelo, objetos, luz e câmera, e **relatório em PDF** para a equipe.
+- A câmera ao vivo guarda fotos com cena, take e hora.
+- Correção: num navegador que não informa quantas câmeras há, a câmera ao vivo fechava sozinha logo depois de abrir.
+- Um passeio curto pela ferramenta na primeira visita, e de novo no botão "?".
+
 ## 2.7.0 — 2027-01-01
 
 - **Câmera ao vivo.** O take 1 fica por cima da imagem da câmera, transparente, em contorno ou alternando, para pôr ator, objeto e tripé de volta no lugar antes de gravar. A ferramenta avisa para que lado mover a câmera. Nada é gravado nem enviado.
