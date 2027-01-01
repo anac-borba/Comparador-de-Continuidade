@@ -88,7 +88,7 @@ export function criarAoVivo({ take1, capturado, guardar, aoAbrir }: Opcoes) {
       atualizar();
       ($('capturar') as HTMLButtonElement).disabled = ($('guardarFoto') as HTMLButtonElement).disabled = false;
       relogio = setInterval(guiar, 450) as unknown as number;
-      const cameras = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'videoinput');
+      const cameras = await Promise.resolve(navigator.mediaDevices.enumerateDevices?.() ?? []).then((l) => l.filter((d) => d.kind === 'videoinput'), () => []);
       $('virarCamera').hidden = cameras.length < 2;
     } catch (e) {
       if (meu !== pedido) return;
