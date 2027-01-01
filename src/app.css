@@ -30,14 +30,23 @@ main.app{min-width:0}
 .resultado{display:grid;grid-template-columns:1.25fr 1fr 1.1fr;gap:28px 44px;padding:22px 28px 40px}
 .resultado section{min-width:0}
 .resultado h2{font-size:15.5px;font-weight:650;margin:0 0 6px}
-#achados,#regioes{list-style:none;padding:0;margin:0}
+#achados,#regioes ul,#conferencia{list-style:none;padding:0;margin:0}
 #achados li,#regioes li{padding:10px 0;border-bottom:1px solid var(--linha)}
-#regioes li{display:grid;grid-template-columns:26px 1fr auto;gap:12px;align-items:center;cursor:pointer}
+#regioes li{padding:0}
+#regioes .abrir{display:grid;grid-template-columns:26px 1fr auto;gap:12px;align-items:center;width:100%;height:auto;padding:10px 8px 10px 0;border:0;background:none;text-align:left;white-space:normal;font-weight:400}
+#regioes .abrir:hover:enabled{background:none}
+#regioes h3{font-size:15px;font-weight:400;color:var(--suave);margin:16px 0 2px}
+#regioes .fora .abrir{opacity:.55}
+.marcar{display:grid;gap:8px;padding:0 0 12px 38px}
+.escolha{display:flex;flex-wrap:wrap;gap:4px}
+.escolha button{border:0;background:var(--painel2);padding:5px 11px}
+.escolha button[aria-pressed=true]{background:var(--acento);color:var(--sobre-acento);font-weight:600}
+.nota{width:100%}
 #regioes li:hover,#regioes li.sel{background:var(--painel)}
 #regioes li.sel{box-shadow:inset 2px 0 var(--acento)}
 #regioes .n{width:24px;height:24px;display:grid;place-items:center;font-weight:650;color:var(--sobre-acento)}
 #regioes small{display:block;color:var(--suave);font-size:14px}
-#achados li.nada,#regioes li.nada{border:0;cursor:default;display:block;color:var(--suave);background:none}
+#achados li.nada,#regioes .nada{border:0;cursor:default;display:block;color:var(--suave);background:none}
 .tag{font-weight:600}
 .dica{color:var(--suave);margin:8px 0}
 input[type=range][hidden]{display:none}
@@ -69,3 +78,24 @@ input[type=range][hidden]{display:none}
 #aoVivo .acoes{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
 @media (max-width:900px){#aoVivo .controles{padding-inline:18px}#aoVivo .acoes{margin-left:0;width:100%}#aoVivo .acoes .primario{flex:1 1 100%;min-height:48px;order:-1}.forca,.forca input{flex:1}#aoVivo .cena{width:min(100%,calc(64vh*var(--ar,1.78)))}}
 .escondido{position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none}
+
+.tira{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 28px 0}
+.tira:not(:has(>:not([hidden]):not(input))){display:none}
+#serie{display:flex;flex-wrap:wrap;gap:4px;margin-right:auto}
+#serie[hidden]{display:none}
+#serie button{border:0;background:none;color:var(--suave);padding:8px 12px}
+#serie button[aria-pressed=true]{background:var(--painel2);color:var(--texto)}
+#marcarArea[aria-pressed=true]{background:var(--acento);color:var(--sobre-acento)}
+#areas i{position:absolute;pointer-events:none;border:1px dashed #fff;background:repeating-linear-gradient(135deg,rgba(0,0,0,.55) 0 6px,rgba(0,0,0,.3) 6px 12px)}
+#visor.marcando,#visor.marcando #cortina{cursor:crosshair}
+.resultado h2.depois{margin-top:26px}
+#conferencia li{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--linha)}
+#conferencia label{display:flex;align-items:center;gap:10px;flex:1;padding:8px 0;cursor:pointer}
+#conferencia input:checked+span{color:var(--suave);text-decoration:line-through}
+#conferencia .x{border:0;background:none;color:var(--suave);padding:4px 8px}
+#novoItem{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#novoItem input{flex:1 1 130px;min-width:0}
+.cena-take{display:flex;align-items:center;flex-wrap:wrap;gap:8px;color:var(--suave)}
+.cena-take input{width:64px}
+#relatorio{width:100%}
+@media (max-width:900px){.tira{padding-inline:18px}}

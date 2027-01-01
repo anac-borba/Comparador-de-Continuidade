@@ -1,3 +1,7 @@
+import { comparar } from '../src/continuidade';
+import { readFileSync } from 'node:fs';
+import { lerRede } from '../src/rede';
+import { acharPessoas, recortes } from '../src/pessoas';
 import { aconselhar, encaixar, niveis } from '../src/guia';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -105,4 +109,32 @@ test('câmera ao vivo: diz para que lado levar a câmera e reconhece o enquadram
   assert.equal(aconselhar(olhar(0, -20)), 'cima');
   const nada = niveis({ width: 480, height: 270, data: new Uint8ClampedArray(480 * 270 * 4).fill(40) });
   assert.equal(aconselhar(encaixar(take1, nada)), null);
+});
+
+
+const tela = (w: number, h: number, pinta: (x: number, y: number) => [number, number, number]) => { const data = new Uint8ClampedArray(w * h * 4); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) data.set([...pinta(x, y), 255], (y * w + x) * 4); return { width: w, height: h, data }; };
+const fundo = (x: number, y: number): [number, number, number] => { const v = 120 + 14 * Math.sin(x / 9 + Math.sin(y / 23) * 3) + 12 * Math.cos(y / 11 + x / 71); return [v, v, v]; };
+
+test('uma mudança que pega pessoa e cenário vira duas, e a da pessoa fica marcada', () => {
+  const W = 480, H = 270, a = tela(W, H, fundo), b = tela(W, H, (x, y) => (x > 150 && x < 330 && y > 100 && y < 180 ? [200, 60, 40] : fundo(x, y)));
+  const m = new Float32Array(W * H).map((_, k) => (k % W < 240 ? 1 : 0)), nada = new Float32Array(W * H);
+  assert.equal(comparar(a, b).regioes.length, 1);
+  const r = comparar(a, b, { pessoas: { a: nada, b: m, w: W, h: H } }).regioes;
+  assert.deepEqual(r.map((x) => !!x.pessoa).sort(), [false, true]);
+});
+
+test('uma área ignorada não entra nas diferenças nem na exposição geral', () => {
+  const W = 480, H = 270, a = tela(W, H, fundo), b = tela(W, H, (x, y) => (x < 290 ? [250, 250, 250] : fundo(x, y)));
+  const r = comparar(a, b, { ignorar: [{ x: 0, y: 0, w: 0.62, h: 1 }] });
+  assert.equal(r.regioes.length, 0);
+  assert.equal(r.achados.length, 0);
+});
+
+test('a rede acha a pessoa do quadro de exemplo e deixa o cenário de fora', async () => {
+  const b = readFileSync('modelos/pessoas.bin'), rede = lerRede(b.buffer.slice(b.byteOffset, b.byteOffset + b.length) as ArrayBuffer), cru = readFileSync('tests/fixtures/pessoa-128.rgb');
+  const img = tela(128, 128, (x, y) => { const i = (y * 128 + x) * 3; return [cru[i], cru[i + 1], cru[i + 2]]; }), m = acharPessoas(img, rede, 64, 64);
+  const media = (x0: number, y0: number, x1: number, y1: number) => { let s = 0, n = 0; for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { s += m[y * 64 + x]; n++; } return s / n; };
+  assert.ok(media(18, 28, 25, 42) > 0.9, 'corpo');
+  assert.ok(media(50, 4, 62, 40) < 0.1, 'fundo');
+  assert.ok(recortes(1600, 900).every(([x, y, l]) => x >= 0 && y >= 0 && x + l <= 1600.01 && y + l <= 900.01));
 });

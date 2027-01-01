@@ -1,8 +1,9 @@
 export type TipoDiferenca = 'apareceu' | 'sumiu' | 'cor' | 'mais-claro' | 'mais-escuro';
 export type Gravidade = 'alta' | 'media' | 'baixa';
-export interface Regiao { x: number; y: number; w: number; h: number; area: number; deltaE: number; tipo: TipoDiferenca; gravidade?: Gravidade; /** A superfície é a mesma nos dois takes, e só a luz sobre ela mudou. */ soLuz?: boolean }
+export interface Regiao { x: number; y: number; w: number; h: number; area: number; deltaE: number; tipo: TipoDiferenca; gravidade?: Gravidade; /** A superfície é a mesma nos dois takes, e só a luz sobre ela mudou. */ soLuz?: boolean; /** A mudança está no corpo ou na roupa de alguém. */ pessoa?: boolean }
 export interface Achado { codigo: 'camera' | 'mais-clara' | 'mais-escura' | 'mais-quente' | 'mais-fria'; valor: number }
 export interface ImagemRGBA { width: number; height: number; data: ArrayLike<number> }
+export interface Area { x: number; y: number; w: number; h: number }
 const LARGURA_TRABALHO = 480;
 
 export function paraLab(img: ImagemRGBA, largura: number) {
@@ -43,14 +44,14 @@ export function bordas(lab) {
   return G;
 }
 
-export function estimarDeslocamento(ga, gb, w, h, raio) {
-  const margem = raio + 1;
+export function estimarDeslocamento(ga, gb, w, h, raio, fora = (_: number) => false) {
+  const margem = raio + 1, pula = Uint8Array.from({ length: w * h }, (_, k) => +fora(k));
   let melhor = { dx: 0, dy: 0, custo: Infinity };
   for (let dy = -raio; dy <= raio; dy++)
     for (let dx = -raio; dx <= raio; dx++) {
       let s = 0;
       for (let y = margem; y < h - margem; y += 2)
-        for (let x = margem; x < w - margem; x += 2) s += Math.abs(ga[y * w + x] - gb[(y + dy) * w + (x + dx)]);
+        for (let x = margem; x < w - margem; x += 2) if (!pula[y * w + x]) s += Math.abs(ga[y * w + x] - gb[(y + dy) * w + (x + dx)]);
       if (s < melhor.custo) melhor = { dx, dy, custo: s };
     }
   return melhor;
@@ -82,13 +83,14 @@ export function desfocar(m, w, h, r) {
   return out;
 }
 
-export function comparar(imgA: ImagemRGBA, imgB: ImagemRGBA, opcoes?: { limiar?: number; areaMinima?: number; raio?: number }) {
+export function comparar(imgA: ImagemRGBA, imgB: ImagemRGBA, opcoes?: { limiar?: number; areaMinima?: number; raio?: number; /** Onde há gente em cada take, em grades de mesma proporção que a imagem. */ pessoas?: { a: Float32Array; b: Float32Array; w: number; h: number }; /** Partes do quadro que não contam, de 0 a 1. */ ignorar?: Area[] }) {
   const op = Object.assign({ limiar: 11, areaMinima: 0.002, raio: 16 }, opcoes || {});
   const la = paraLab(imgA, Math.min(LARGURA_TRABALHO, imgA.width));
   const lb = paraLab(imgB, la.w);
   const w = la.w, h = Math.min(la.h, lb.h);
 
-  const { dx, dy } = estimarDeslocamento(bordas(la), bordas(lb), w, h, op.raio);
+  const fora = (k: number) => { const x = ((k % w) + 0.5) / w, y = (((k / w) | 0) + 0.5) / h; return !!op.ignorar?.some((r) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h); };
+  const { dx, dy } = estimarDeslocamento(bordas(la), bordas(lb), w, h, op.raio, fora);
   const m = Math.max(Math.abs(dx), Math.abs(dy)) + 2;
 
   const luz = (ka: number, kb: number) => Math.min(1, Math.max(la.L[ka], lb.L[kb]) / PRETO);
@@ -96,6 +98,7 @@ export function comparar(imgA: ImagemRGBA, imgB: ImagemRGBA, opcoes?: { limiar?:
   for (let y = m; y < h - m; y += 2)
     for (let x = m; x < w - m; x += 2) {
       const ka = y * w + x, kb = (y + dy) * w + (x + dx);
+      if (fora(ka)) continue;
       amostras.push(ka);
       if (luz(ka, kb) === 1) acesas.push(ka);
     }
@@ -118,7 +121,15 @@ export function comparar(imgA: ImagemRGBA, imgB: ImagemRGBA, opcoes?: { limiar?:
   let mascara = new Uint8Array(w * h);
   for (let k = 0; k < w * h; k++) mascara[k] = suave[k] > op.limiar ? 1 : 0;
   const dil = desfocar(Float32Array.from(mascara), w, h, 3);
-  for (let k = 0; k < w * h; k++) mascara[k] = dil[k] > 0.35 ? 1 : 0;
+  for (let k = 0; k < w * h; k++) mascara[k] = dil[k] > 0.35 && !fora(k) ? 1 : 0;
+  const gente = new Uint8Array(w * h), pes = op.pessoas;
+  if (pes) {
+    const em = (m: Float32Array, x: number, y: number) => (x < 0 || y < 0 || x >= w || y >= h ? 0 : m[Math.min(pes.h - 1, Math.floor((y / h) * pes.h)) * pes.w + Math.min(pes.w - 1, Math.floor((x / w) * pes.w))]);
+    const m0 = new Float32Array(w * h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) m0[y * w + x] = Math.max(em(pes.a, x, y), em(pes.b, x + dx, y + dy)) > 0.4 ? 1 : 0;
+    const larga = desfocar(m0, w, h, 3);
+    for (let k = 0; k < w * h; k++) gente[k] = larga[k] > 0.15 ? 1 : 0;
+  }
 
   const rotulo = new Int32Array(w * h), regioes: Regiao[] = [], fila = new Int32Array(w * h);
   const ga = bordas(la), gb = bordas(lb), T = 5;
@@ -141,7 +152,7 @@ export function comparar(imgA: ImagemRGBA, imgB: ImagemRGBA, opcoes?: { limiar?:
       if (kb >= 0 && kb < w * h) { const p = luz(k, kb); sL += lb.L[kb] - la.L[k] - g.L * p; sA += lb.A[kb] - la.A[k] - g.a * p; sB += lb.B[kb] - la.B[k] - g.b * p; ta += xa[k] * xa[k]; tb += xb[kb] * xb[kb]; tab += xa[k] * xb[kb]; if (bb[kb] && !da[k]) eB++; if (ba[k] && !db[kb]) eA++; }
       if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
       for (const v of [k - 1, k + 1, k - w, k + w]) {
-        if (v < 0 || v >= w * h || rotulo[v] || !mascara[v]) continue;
+        if (v < 0 || v >= w * h || rotulo[v] || !mascara[v] || gente[v] !== gente[k0]) continue;
         if ((v === k - 1 && x === 0) || (v === k + 1 && x === w - 1)) continue;
         rotulo[v] = id; fila[fim++] = v;
       }
@@ -160,7 +171,7 @@ export function comparar(imgA: ImagemRGBA, imgB: ImagemRGBA, opcoes?: { limiar?:
     const e = la.escala;
     regioes.push({
       x: Math.round(x0 * e), y: Math.round(y0 * e), w: Math.round((x1 - x0 + 1) * e), h: Math.round((y1 - y0 + 1) * e),
-      area: fracao, deltaE: somaE / n, tipo, ...(soLuz ? { soLuz } : {}),
+      area: fracao, deltaE: somaE / n, tipo, ...(soLuz ? { soLuz } : {}), ...(gente[k0] ? { pessoa: true } : {}),
     });
   }
   regioes.forEach((r) => { const s = r.area * r.deltaE; r.gravidade = s > 1.2 && !r.soLuz ? 'alta' : s > 0.35 ? 'media' : 'baixa'; });

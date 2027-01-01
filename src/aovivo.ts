@@ -8,10 +8,11 @@ type Sobre = 'transparente' | 'contorno' | 'alternar';
 interface Opcoes {
   take1: () => HTMLCanvasElement | null;
   capturado: (lado: 'A' | 'B', quadro: HTMLCanvasElement) => void;
+  guardar: (quadro: HTMLCanvasElement) => void;
   aoAbrir: (aberta: boolean) => void;
 }
 
-export function criarAoVivo({ take1, capturado, aoAbrir }: Opcoes) {
+export function criarAoVivo({ take1, capturado, guardar, aoAbrir }: Opcoes) {
   const video = $<HTMLVideoElement>('camera'), sobre = $<HTMLCanvasElement>('sobreposto'), caixa = $('aoVivo'), cena = video.parentElement!;
   let fluxo: MediaStream | null = null, pedido = 0, lado: 'environment' | 'user' = 'environment', modo: Sobre = 'transparente', alvo: Nivel[] | null = null;
   let relogio = 0, troca = 0;
@@ -70,7 +71,7 @@ export function criarAoVivo({ take1, capturado, aoAbrir }: Opcoes) {
     clearInterval(relogio); clearInterval(troca);
     fluxo?.getTracks().forEach((f) => f.stop());
     fluxo = null; video.srcObject = null;
-    ($('capturar') as HTMLButtonElement).disabled = true;
+    ($('capturar') as HTMLButtonElement).disabled = ($('guardarFoto') as HTMLButtonElement).disabled = true;
   }
 
   async function ligar() {
@@ -85,7 +86,7 @@ export function criarAoVivo({ take1, capturado, aoAbrir }: Opcoes) {
       await video.play();
       if (meu !== pedido) return;
       atualizar();
-      ($('capturar') as HTMLButtonElement).disabled = false;
+      ($('capturar') as HTMLButtonElement).disabled = ($('guardarFoto') as HTMLButtonElement).disabled = false;
       relogio = setInterval(guiar, 450) as unknown as number;
       const cameras = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'videoinput');
       $('virarCamera').hidden = cameras.length < 2;
@@ -109,6 +110,7 @@ export function criarAoVivo({ take1, capturado, aoAbrir }: Opcoes) {
   $('abrirCamera').addEventListener('click', () => (caixa.hidden ? abrir() : fechar()));
   $('fecharCamera').addEventListener('click', fechar);
   $('capturar').addEventListener('click', capturar);
+  $('guardarFoto').addEventListener('click', () => { if (fluxo) guardar(quadroAtual(1600)); });
   $('refazerTake1').addEventListener('click', () => { if (fluxo) { capturado('A', quadroAtual(1600)); atualizar(); avisar(t('take1Pronto')); } });
   $('virarCamera').addEventListener('click', () => { lado = lado === 'user' ? 'environment' : 'user'; void ligar(); });
   $('forca').addEventListener('input', () => { const f = +$<HTMLInputElement>('forca').value / 100; sobre.style.opacity = String(modo === 'contorno' ? 0.3 + f * 0.7 : f); });

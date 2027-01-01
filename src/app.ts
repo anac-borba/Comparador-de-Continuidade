@@ -1,11 +1,14 @@
 import { addToProject, novoId, type Projeto } from 'cor-cinema';
-import { esc, imagem, iniciar, t, idiomaAtual, avisar, obterProjeto, atualizarProjeto, aoMudarProjeto, planoDoEndereco } from '../lumiere-ui/ui';
-import { comparar, type Regiao, type Achado } from './continuidade';
+import { esc, imagem, iniciar, t, idiomaAtual, avisar, baixar, obterProjeto, atualizarProjeto, aoMudarProjeto, planoDoEndereco } from '../lumiere-ui/ui';
+import { comparar, type Area, type Regiao, type Achado } from './continuidade';
+import { gerarPdf, dataUrlParaBytes, type QuadroPdf } from './pdf';
 import { criarAoVivo } from './aovivo';
 import { TEXTOS } from './textos';
 
 type Lado = 'A' | 'B';
-interface Take { canvas: HTMLCanvasElement; dados: ImageData; video?: HTMLVideoElement; nome: string }
+interface Take { canvas: HTMLCanvasElement; dados: ImageData; video?: HTMLVideoElement; nome: string; total?: number; gente?: Promise<Float32Array | null>; marcas?: Map<string, Marca>; alinhado?: { fonte: ImageData; largura: number; take: Take } }
+interface Marca { situacao: '' | 'erro' | 'proposital' | 'ignorar'; nota: string }
+interface ItemConferencia { texto: string; ok: boolean }
 type Resultado = ReturnType<typeof comparar>;
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -15,9 +18,11 @@ const COR_CANVAS: Record<string, string> = { alta: '#ffffff', media: '#ffffff', 
 const takes: { A: Take | null; B: Take | null; Bn: Take | null } = { A: null, B: null, Bn: null };
 let resultado: Resultado | null = null;
 let aoVivo: ReturnType<typeof criarAoVivo> | null = null;
+const serie: (Take | null)[] = [null];
+let ativo = 0, areas: Area[] = [], marcandoArea = false, rascunho: Area | null = null, pedidoPessoas = 0;
 let modo = 'cortina', cortina = 0.5, selecionada = -1;
 
-iniciar({ ferramenta: 'continuidade', titulo: { pt: 'Continuidade', en: 'Continuity' }, textos: TEXTOS, offline: './sw.js', aoTrocarIdioma: () => { aoVivo?.atualizar(); desenharLista(); listarProjeto(obterProjeto()); } });
+iniciar({ ferramenta: 'continuidade', titulo: { pt: 'Continuidade', en: 'Continuity' }, textos: TEXTOS, offline: './sw.js', aoTrocarIdioma: () => { aoVivo?.atualizar(); desenharLista(); desenharSerie(); listarProjeto(obterProjeto()); } });
 
 function capturar(fonte: CanvasImageSource, w: number, h: number) {
   const e = Math.min(1, LARGURA_MAX / w), cv = document.createElement('canvas');
@@ -50,6 +55,23 @@ function buscar(v: HTMLVideoElement, s: number) {
   });
 }
 
+const GRADE = 240;
+let trabalhador: Worker | null = null, proximo = 0;
+const esperando = new Map<number, (m: Float32Array | null) => void>();
+/** A conta é pesada, então roda fora da página, para a tela não travar. */
+function gente(take: Take): Promise<Float32Array | null> {
+  return (take.gente ??= new Promise((ok) => {
+    if (!trabalhador) {
+      trabalhador = new Worker('trabalhador.js', { type: 'module' });
+      trabalhador.onmessage = (e) => { esperando.get(e.data.id)?.(e.data.mascara); esperando.delete(e.data.id); };
+      trabalhador.onerror = () => { esperando.forEach((f) => f(null)); esperando.clear(); };
+    }
+    const id = ++proximo, { width, height, data } = take.dados;
+    esperando.set(id, ok);
+    trabalhador.postMessage({ id, imagem: { width, height, data }, w: GRADE, h: Math.round((GRADE * height) / width) });
+  }));
+}
+
 async function definir(lado: Lado, src: string, nome: string, video = false) {
   try {
     if (video) {
@@ -73,7 +95,40 @@ async function definir(lado: Lado, src: string, nome: string, video = false) {
   usarTake(lado);
 }
 
+async function somarTakes(arquivos: File[]) {
+  for (const f of arquivos) {
+    if (takes.B) { serie.push(null); ativo = serie.length - 1; takes.B = null; }
+    await definir('B', URL.createObjectURL(f), f.name.replace(/\.[^.]+$/, ''), f.type.startsWith('video/'));
+    if (!takes.B) { serie.splice(ativo, 1); ativo = Math.max(0, serie.length - 1); takes.B = serie[ativo]; }
+  }
+  if (!serie.length) serie.push(null);
+  desenharSerie();
+}
+
+function trocarTake(i: number) {
+  if (!serie[i] || i === ativo) return;
+  ativo = i; takes.B = serie[i];
+  const tempo = $<HTMLInputElement>('tB'), v = takes.B!.video;
+  tempo.hidden = !v;
+  if (v) { tempo.max = String(v.duration); tempo.value = String(v.currentTime); }
+  usarTake('B');
+}
+
+function desenharSerie() {
+  const n = serie.filter(Boolean).length, caixa = $('serie');
+  caixa.hidden = n < 2;
+  $('maisTake').hidden = !takes.A || !takes.B;
+  $('marcarArea').hidden = !resultado;
+  $('limparAreas').hidden = !areas.length;
+  const nome = `Take ${ativo + 2}`;
+  $('nomeB').textContent = $('rB').textContent = nome;
+  caixa.innerHTML = serie.map((x, i) => (x ? `<button data-i="${i}" aria-pressed="${i === ativo}"><b>Take ${i + 2}</b>${x.total === undefined ? '' : ` ${t('diferencas', { n: x.total })}`}</button>` : '')).join('');
+  caixa.querySelectorAll<HTMLButtonElement>('button').forEach((b) => b.addEventListener('click', () => trocarTake(+b.dataset.i!)));
+}
+
 function usarTake(lado: Lado) {
+  if (lado === 'B') serie[ativo] = takes.B;
+  else for (const x of serie) if (x) x.total = undefined;
   const mini = $<HTMLImageElement>('mini' + lado);
   mini.src = takes[lado]!.canvas.toDataURL('image/jpeg', 0.6); mini.hidden = false;
   $('varrer').hidden = !(takes.A?.video && takes.B?.video);
@@ -84,7 +139,7 @@ async function trocarTempo(lado: Lado) {
   const take = takes[lado];
   if (!take?.video) return;
   await buscar(take.video, +$<HTMLInputElement>('t' + lado).value);
-  Object.assign(take, capturar(take.video, take.video.videoWidth, take.video.videoHeight));
+  Object.assign(take, capturar(take.video, take.video.videoWidth, take.video.videoHeight), { gente: undefined, marcas: undefined });
   $<HTMLImageElement>('mini' + lado).src = take.canvas.toDataURL('image/jpeg', 0.6);
   if (takes.A && takes.B) analisar();
 }
@@ -101,15 +156,45 @@ function alinharB(A: Take, B: Take): Take {
 function analisar() {
   const { A, B } = takes;
   if (!A || !B) return;
-  takes.Bn = alinharB(A, B);
-  resultado = comparar(A.dados, takes.Bn.dados);
+  if (B.alinhado?.fonte !== B.dados || B.alinhado.largura !== A.canvas.width) B.alinhado = { fonte: B.dados, largura: A.canvas.width, take: { ...alinharB(A, B), gente: undefined } };
+  takes.Bn = B.alinhado.take;
+  resultado = comparar(A.dados, takes.Bn.dados, { ignorar: areas });
   selecionada = -1;
   ($('visor').querySelector('.vazio') as HTMLElement).hidden = true;
   $('tela').hidden = false;
-  ($('salvar') as HTMLButtonElement).disabled = false;
+  ($('salvar') as HTMLButtonElement).disabled = ($('relatorio') as HTMLButtonElement).disabled = false;
+  contar();
   desenharLista();
   desenhar();
+  void separarPessoas(A, takes.Bn);
 }
+
+/** O resultado aparece na hora. Quando a rede termina, a lista se refaz com as pessoas à parte. */
+async function separarPessoas(A: Take, B: Take) {
+  const meu = ++pedidoPessoas;
+  $('estadoPessoas').textContent = resultado!.regioes.length ? t('pessoasLendo') : '';
+  const [a, b] = await Promise.all([gente(A), gente(B)]);
+  if (meu !== pedidoPessoas) return;
+  if (a && b && resultado) {
+    resultado = comparar(A.dados, B.dados, { ignorar: areas, pessoas: { a, b, w: GRADE, h: Math.round((GRADE * A.dados.height) / A.dados.width) } });
+    selecionada = -1;
+    contar(); desenharLista(); desenhar();
+  }
+  $('estadoPessoas').textContent = !a || !b ? t('pessoasFalhou') : resultado?.regioes.some((r) => r.pessoa) ? t('pessoasDica') : '';
+  document.documentElement.dataset.pessoas = a && b ? 'sim' : 'nao';
+}
+
+const chave = (r: Regiao) => `${r.tipo}:${Math.round(r.x / 24)}:${Math.round(r.y / 24)}`;
+function marcaDe(r: Regiao): Marca {
+  const m = ((takes.B!.marcas ??= new Map())), k = chave(r);
+  if (!m.has(k)) m.set(k, { situacao: '', nota: '' });
+  return m.get(k)!;
+}
+function contar() {
+  takes.B!.total = resultado!.regioes.filter((r) => !r.soLuz && marcaDe(r).situacao !== 'ignorar').length;
+  desenharSerie();
+}
+const grupoDe = (r: Regiao) => (r.pessoa ? 'pessoas' : r.soLuz ? 'luz' : 'cenario');
 
 const textoAchado = (a: Achado) => t('achado-' + a.codigo, { v: a.valor.toLocaleString(idiomaAtual() === 'pt' ? 'pt-BR' : 'en-US') });
 
@@ -117,13 +202,18 @@ function desenharLista() {
   const r = resultado;
   if (!r) { $('achados').innerHTML = `<li class="nada">${t('nenhumaAnalise')}</li>`; return; }
   $('achados').innerHTML = r.achados.length ? r.achados.map((a) => `<li>${textoAchado(a)}</li>`).join('') : `<li>${t('tudoIgual')}</li>`;
-  $('regioes').innerHTML = r.regioes.length
-    ? r.regioes.map((g, i) => `<li data-i="${i}" class="${i === selecionada ? 'sel' : ''}"><span class="n" style="background:${COR[g.gravidade!]}">${i + 1}</span><div>${t('tipo-' + g.tipo)}<small>${t('doQuadro', { p: (g.area * 100).toFixed(1) })}, ΔE ${g.deltaE.toFixed(0)}</small></div><span class="tag" style="color:${COR[g.gravidade!]}">${t('grav-' + g.gravidade)}</span></li>`).join('')
-    : `<li class="nada">${t('nenhumaLocal')}</li>`;
-  $('regioes').querySelectorAll<HTMLElement>('li[data-i]').forEach((li) => li.addEventListener('click', () => {
-    selecionada = +li.dataset.i! === selecionada ? -1 : +li.dataset.i!;
-    desenharLista(); desenhar();
-  }));
+  const linha = (g: Regiao, i: number) => {
+    const m = marcaDe(g), aberta = i === selecionada;
+    return `<li data-i="${i}" class="${[aberta ? 'sel' : '', m.situacao === 'ignorar' ? 'fora' : ''].join(' ')}"><button class="abrir" aria-expanded="${aberta}"><span class="n" style="background:${COR[g.gravidade!]}">${i + 1}</span><span>${t('tipo-' + g.tipo)}<small>${t('doQuadro', { p: (g.area * 100).toFixed(1) })}, ΔE ${g.deltaE.toFixed(0)}${m.nota ? `. ${esc(m.nota)}` : ''}</small></span><span class="tag" style="color:${COR[g.gravidade!]}">${m.situacao ? t('marca-' + m.situacao) : t('grav-' + g.gravidade)}</span></button>${aberta ? `<div class="marcar"><div class="escolha" role="group" aria-label="${t('marca')}">${(['', 'erro', 'proposital', 'ignorar'] as const).map((x) => `<button data-marca="${x}" aria-pressed="${m.situacao === x}">${t('marca-' + x)}</button>`).join('')}</div><input type="text" class="nota" maxlength="160" value="${esc(m.nota)}" placeholder="${t('anotar')}" aria-label="${t('anotar')}"></div>` : ''}</li>`;
+  };
+  const grupos = ['cenario', 'pessoas', 'luz'].map((g) => [g, r.regioes.map((x, i) => [x, i] as const).filter(([x]) => grupoDe(x) === g)] as const).filter(([, l]) => l.length);
+  $('regioes').innerHTML = grupos.length ? grupos.map(([g, l]) => `${grupos.length > 1 || g !== 'cenario' ? `<h3>${t('grupo-' + g)}</h3>` : ''}<ul>${l.map(([x, i]) => linha(x, i)).join('')}</ul>`).join('') : `<p class="nada">${t('nenhumaLocal')}</p>`;
+  $('regioes').querySelectorAll<HTMLElement>('li[data-i]').forEach((li) => {
+    const i = +li.dataset.i!, g = r.regioes[i];
+    li.querySelector('.abrir')!.addEventListener('click', () => { selecionada = i === selecionada ? -1 : i; desenharLista(); desenhar(); $('regioes').querySelector<HTMLElement>(`li[data-i="${i}"] .abrir`)?.focus(); });
+    li.querySelectorAll<HTMLButtonElement>('[data-marca]').forEach((b) => b.addEventListener('click', () => { marcaDe(g).situacao = b.dataset.marca as Marca['situacao']; contar(); desenharLista(); desenhar(); $('regioes').querySelector<HTMLElement>(`li[data-i="${i}"] [aria-pressed=true]`)?.focus(); }));
+    li.querySelector<HTMLInputElement>('.nota')?.addEventListener('change', (e) => { marcaDe(g).nota = (e.target as HTMLInputElement).value.trim(); });
+  });
 }
 
 function desenharB(g: CanvasRenderingContext2D) {
@@ -162,10 +252,12 @@ function desenhar() {
   }
   const esp = Math.max(2, cv.width / 400);
   resultado.regioes.forEach((r: Regiao, i: number) => {
-    if (selecionada >= 0 && i !== selecionada) return;
+    if (selecionada >= 0 ? i !== selecionada : marcaDe(r).situacao === 'ignorar') return;
+    g.setLineDash(r.pessoa ? [esp * 5, esp * 3] : []);
     const cor = COR_CANVAS[r.gravidade!];
     g.strokeStyle = 'rgba(8,9,10,.7)'; g.lineWidth = esp * 2; g.strokeRect(r.x, r.y, r.w, r.h);
     g.strokeStyle = cor; g.lineWidth = esp; g.strokeRect(r.x, r.y, r.w, r.h);
+    g.setLineDash([]);
     const raio = esp * 7;
     g.fillStyle = cor; g.beginPath(); g.rect(r.x, r.y, raio * 1.9, raio * 1.9); g.fill();
     g.fillStyle = '#000'; g.font = `600 ${raio * 1.1}px Archivo, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
@@ -210,6 +302,7 @@ function listarProjeto(p: Projeto) {
   const sel = $<HTMLSelectElement>('plano'), atual = sel.value || planoDoEndereco();
   sel.innerHTML = `<option value="">${t('semPlano')}</option>` + p.planos.map((x) => `<option value="${esc(x.id)}">${esc(x.nome)}</option>`).join('');
   sel.value = p.planos.some((x) => x.id === atual) ? atual : '';
+  desenharConferencia();
 }
 
 $('salvar').addEventListener('click', () => {
@@ -221,14 +314,93 @@ $('salvar').addEventListener('click', () => {
   p = addToProject(p, 'referencias', { id: ra, plano, nome: `${takes.A.nome} (take 1)`, imagem: mini(takes.A.canvas), origem: 'continuidade' });
   p = addToProject(p, 'referencias', { id: rb, plano, nome: `${takes.Bn.nome} (take 2)`, imagem: mini(takes.Bn.canvas), origem: 'continuidade' });
   p = addToProject(p, 'comparacoes', { id: novoId('comp'), plano, takeA: ra, takeB: rb, tamanho: [takes.A.canvas.width, takes.A.canvas.height], diferencas: resultado.regioes.map((r) => ({ tipo: r.tipo, x: r.x, y: r.y, largura: r.w, altura: r.h, deltaE: +r.deltaE.toFixed(1) })) });
+  const comp = p.comparacoes[p.comparacoes.length - 1].id, extras = (p.extras ?? {}) as Record<string, any>;
+  p = { ...p, extras: { ...extras, continuidade: { ...(extras.continuidade ?? {}), [comp]: { take: ativo + 2, areas, diferencas: resultado.regioes.map((r) => ({ grupo: grupoDe(r), ...marcaDe(r) })) } } } };
   atualizarProjeto(p);
   avisar(t('salvo'));
 });
 
+const jpeg = (c: HTMLCanvasElement) => dataUrlParaBytes(c.toDataURL('image/jpeg', 0.85));
+function reduzir(fonte: HTMLCanvasElement, largura = 900) {
+  const e = Math.min(1, largura / fonte.width), c = document.createElement('canvas');
+  c.width = Math.round(fonte.width * e); c.height = Math.round(fonte.height * e);
+  c.getContext('2d')!.drawImage(fonte, 0, 0, c.width, c.height);
+  return c;
+}
+/** O mesmo pedaço dos dois takes, lado a lado. */
+function parDe(r: Regiao) {
+  const A = takes.A!.canvas, B = takes.Bn!.canvas, { dx, dy } = resultado!.deslocamento, c = document.createElement('canvas'), g = c.getContext('2d')!;
+  c.width = 900; c.height = 376;
+  g.fillStyle = '#000'; g.fillRect(0, 0, 900, 376);
+  const lado = Math.max(r.w * 1.35, (r.h * 1.35 * 446) / 376, A.width * 0.12), alto = (lado * 376) / 446, x = r.x + r.w / 2 - lado / 2, y = r.y + r.h / 2 - alto / 2;
+  for (const [im, k, ox, oy] of [[A, 0, 0, 0], [B, 454, dx, dy]] as const) { g.save(); g.beginPath(); g.rect(k, 0, 446, 376); g.clip(); g.drawImage(im, k - ((x + ox) * 446) / lado, -((y + oy) * 446) / lado, (im.width * 446) / lado, (im.height * 446) / lado); g.restore(); }
+  return c;
+}
+const quebrar = (s: string, n = 62) => s.split(/\s+/).reduce<string[]>((l, p) => { const u = l[l.length - 1]; if (u !== undefined && (u + ' ' + p).length <= n) l[l.length - 1] = `${u} ${p}`; else l.push(p); return l; }, []);
+
+$('relatorio').addEventListener('click', () => {
+  if (!resultado || !takes.A || !takes.Bn) return;
+  const antes = [modo, selecionada] as const, fotos: HTMLCanvasElement[] = [];
+  selecionada = -1;
+  for (const m of ['a', 'b', 'mapa']) { modo = m; desenhar(); fotos.push(reduzir($<HTMLCanvasElement>('tela'))); }
+  [modo, selecionada] = antes; desenhar();
+  const itens = lista(), falta = itens.filter((i) => !i.ok).map((i) => i.texto);
+  const quadro = (c: HTMLCanvasElement, titulo: string, linhas: string[]): QuadroPdf => ({ jpeg: jpeg(c), largura: c.width, altura: c.height, titulo, linhas: linhas.slice(0, 6) });
+  const quadros = [
+    quadro(fotos[0], 'Take 1', quebrar(takes.A.nome)),
+    quadro(fotos[1], `Take ${ativo + 2}`, quebrar(takes.Bn.nome)),
+    quadro(fotos[2], t('mapaTitulo'), [...resultado.achados.flatMap((a) => quebrar(textoAchado(a))), t('conferidos', { n: itens.length - falta.length, t: itens.length }), ...(falta.length ? quebrar(t('faltam', { l: falta.join(', ') })) : [])]),
+    ...resultado.regioes.flatMap((r, i) => {
+      const m = marcaDe(r);
+      return m.situacao === 'ignorar' ? [] : [quadro(parDe(r), `${i + 1}. ${t('tipo-' + r.tipo)}`, [`${t('grupo-' + grupoDe(r))} · ${t('grav-' + r.gravidade)} · ${t('marca-' + m.situacao)}`, `${t('doQuadro', { p: (r.area * 100).toFixed(1) })}, Delta E ${r.deltaE.toFixed(0)}`, ...quebrar(m.nota).filter(Boolean)])];
+    }),
+  ];
+  const plano = obterProjeto().planos.find((x) => x.id === $<HTMLSelectElement>('plano').value);
+  const pdf = gerarPdf(t('tituloRelatorio'), [obterProjeto().titulo, plano?.nome, `Take 1 x Take ${ativo + 2}`, new Date().toLocaleString(idiomaAtual() === 'pt' ? 'pt-BR' : 'en-US', { dateStyle: 'short', timeStyle: 'short' })].filter(Boolean).join(' · '), quadros);
+  baixar(new Blob([pdf as Uint8Array<ArrayBuffer>], { type: 'application/pdf' }), 'continuidade.pdf');
+});
+
+const ITENS = ['figurino', 'cabelo', 'objetos', 'luz', 'camera'];
+const chaveDaLista = () => $<HTMLSelectElement>('plano').value || 'geral';
+function lista(): ItemConferencia[] {
+  const todas = obterProjeto().extras?.conferencia as Record<string, unknown> | undefined, k = chaveDaLista(), l = todas && Object.hasOwn(todas, k) ? todas[k] : null;
+  return Array.isArray(l) ? l.filter((i) => i && typeof i.texto === 'string').slice(0, 60).map((i) => ({ texto: i.texto.slice(0, 80), ok: i.ok === true })) : ITENS.map((i) => ({ texto: t('item-' + i), ok: false }));
+}
+function mudarLista(f: (l: ItemConferencia[]) => ItemConferencia[]) {
+  const p = obterProjeto(), l = f(lista());
+  atualizarProjeto({ ...p, extras: { ...(p.extras ?? {}), conferencia: { ...((p.extras?.conferencia as object) ?? {}), [chaveDaLista()]: l } } });
+}
+function desenharConferencia() {
+  const foco = (document.activeElement as HTMLElement | null)?.id;
+  $('conferencia').innerHTML = lista().map((i, k) => `<li><label><input type="checkbox" id="item${k}" ${i.ok ? 'checked' : ''}><span>${esc(i.texto)}</span></label><button class="x" data-tirar="${k}" aria-label="${esc(t('tirarItem', { n: i.texto }))}">×</button></li>`).join('');
+  $('conferencia').querySelectorAll<HTMLInputElement>('input').forEach((c, k) => c.addEventListener('change', () => mudarLista((l) => l.map((i, j) => (j === k ? { ...i, ok: c.checked } : i)))));
+  $('conferencia').querySelectorAll<HTMLElement>('[data-tirar]').forEach((b) => b.addEventListener('click', () => mudarLista((l) => l.filter((_, j) => j !== +b.dataset.tirar!))));
+  if (foco?.startsWith('item')) $(foco)?.focus();
+}
+$('novoItem').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const c = $<HTMLInputElement>('textoItem'), texto = c.value.trim();
+  if (texto) { mudarLista((l) => [...l, { texto, ok: false }]); c.value = ''; }
+});
+$('desmarcar').addEventListener('click', () => mudarLista((l) => l.map((i) => ({ ...i, ok: false }))));
+$('plano').addEventListener('change', desenharConferencia);
+
+function desenharAreas() {
+  $('areas').innerHTML = [...areas, ...(rascunho ? [rascunho] : [])].map((a) => `<i style="left:${a.x * 100}%;top:${a.y * 100}%;width:${a.w * 100}%;height:${a.h * 100}%"></i>`).join('');
+  $('visor').classList.toggle('marcando', marcandoArea);
+  $('marcarArea').setAttribute('aria-pressed', String(marcandoArea));
+  $('limparAreas').hidden = !areas.length;
+}
+$('marcarArea').addEventListener('click', () => { marcandoArea = !marcandoArea; if (marcandoArea) avisar(t('areaDica'), 6000); desenharAreas(); });
+$('limparAreas').addEventListener('click', () => { areas = []; desenharAreas(); analisar(); });
+$('maisTake').addEventListener('click', () => $('fMais').click());
+$('fMais').addEventListener('change', (e) => { const c = e.target as HTMLInputElement, f = [...(c.files ?? [])]; c.value = ''; void somarTakes(f); });
+
 (['A', 'B'] as Lado[]).forEach((lado) => {
   $<HTMLInputElement>('f' + lado).addEventListener('change', (e) => {
     const a = e.target as HTMLInputElement, f = a.files?.[0];
-    if (f) definir(lado, URL.createObjectURL(f), f.name.replace(/\.[^.]+$/, ''), f.type.startsWith('video/'));
+    if (lado === 'B' && a.files!.length > 1) void somarTakes([...a.files!]);
+    else if (f) definir(lado, URL.createObjectURL(f), f.name.replace(/\.[^.]+$/, ''), f.type.startsWith('video/'));
     a.value = '';
   });
   const z = $('z' + lado);
@@ -247,6 +419,13 @@ aoVivo = criarAoVivo({
     $('t' + lado).hidden = true;
     usarTake(lado);
   },
+  guardar: (quadro) => {
+    const cena = $<HTMLInputElement>('cenaFoto').value.trim() || '1', campo = $<HTMLInputElement>('takeFoto'), n = Math.max(1, +campo.value || 1);
+    const nome = t('nomeFoto', { c: cena, n, h: new Date().toLocaleTimeString(idiomaAtual() === 'pt' ? 'pt-BR' : 'en-US', { hour: '2-digit', minute: '2-digit' }) });
+    atualizarProjeto(addToProject(obterProjeto(), 'referencias', { id: novoId('ref'), plano: $<HTMLSelectElement>('plano').value || undefined, nome, imagem: reduzir(quadro, 960).toDataURL('image/jpeg', 0.82), origem: 'continuidade' }));
+    campo.value = String(n + 1);
+    avisar(t('fotoGuardada', { n: nome }));
+  },
   aoAbrir: (aberta) => {
     document.querySelector<HTMLElement>('.palco')!.hidden = aberta;
     document.querySelector<HTMLElement>('.modos')!.hidden = aberta;
@@ -260,7 +439,17 @@ document.querySelectorAll<HTMLElement>('[data-visao]').forEach((b) => b.addEvent
 }));
 let arrastando = false;
 const mover = (e: PointerEvent) => { const r = $('visor').getBoundingClientRect(); cortina = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)); desenhar(); };
-$('visor').addEventListener('pointerdown', (e) => { if (modo !== 'cortina' || !resultado) return; arrastando = true; $('visor').setPointerCapture(e.pointerId); mover(e); });
+const noQuadro = (e: PointerEvent) => { const r = $('tela').getBoundingClientRect(), lim = (v: number) => Math.min(1, Math.max(0, v)); return [lim((e.clientX - r.left) / r.width), lim((e.clientY - r.top) / r.height)]; };
+let canto: number[] | null = null;
+$('visor').addEventListener('pointerdown', (e) => { if (!marcandoArea || !resultado) return; canto = noQuadro(e); $('visor').setPointerCapture(e.pointerId); });
+$('visor').addEventListener('pointermove', (e) => { if (!canto) return; const [x, y] = noQuadro(e); rascunho = { x: Math.min(x, canto[0]), y: Math.min(y, canto[1]), w: Math.abs(x - canto[0]), h: Math.abs(y - canto[1]) }; desenharAreas(); });
+$('visor').addEventListener('pointerup', () => {
+  if (!canto) return;
+  canto = null;
+  if (rascunho && rascunho.w > 0.01 && rascunho.h > 0.01) { areas.push(rascunho); marcandoArea = false; rascunho = null; desenharAreas(); analisar(); }
+  else { rascunho = null; desenharAreas(); }
+});
+$('visor').addEventListener('pointerdown', (e) => { if (marcandoArea) return; if (modo !== 'cortina' || !resultado) return; arrastando = true; $('visor').setPointerCapture(e.pointerId); mover(e); });
 $('visor').addEventListener('pointermove', (e) => { if (arrastando) mover(e); });
 $('visor').addEventListener('pointerup', () => { arrastando = false; });
 aoMudarProjeto(listarProjeto);

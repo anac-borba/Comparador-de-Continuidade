@@ -118,3 +118,52 @@ test('câmera ao vivo: captura os dois takes, compara, desliga a câmera e avisa
     assert.deepEqual(erros, []);
   } finally { await b.close(); servidor.close(); }
 });
+
+test('pessoas à parte, situação de cada diferença, área ignorada, vários takes, lista e relatório', { timeout: 120000 }, async () => {
+  const servidor = await servir('site');
+  const b = await abrirNavegador();
+  try {
+    const p = await b.newPage({ bypassCSP: true, locale: 'pt-BR', viewport: { width: 1360, height: 900 } }), erros = [];
+    p.on('pageerror', (e) => erros.push(e.message));
+    await p.goto(`http://localhost:${servidor.address().port}/`);
+    await p.waitForSelector('html[data-pronto]');
+    await p.click('#exemplo');
+    await p.waitForSelector('html[data-pessoas=sim]', { timeout: 60000 });
+    const quantas = () => p.locator('#regioes li').count();
+    const antes = await quantas();
+    assert.ok(antes > 0);
+    await p.click('#regioes .abrir >> nth=0');
+    await p.click('[data-marca=erro]');
+    await p.fill('.nota', 'A garrafa saiu da mesa'); await p.dispatchEvent('.nota', 'change');
+    assert.match(await p.textContent('#regioes li >> nth=0'), /Erro/);
+
+    await p.setInputFiles('#fMais', 'exemplos/take1.jpg');
+    await p.waitForFunction(() => document.querySelectorAll('#serie button').length === 2);
+    await p.waitForFunction(() => /Take 3\s*0 diferenças/.test(document.querySelector('#serie').textContent));
+    assert.equal(await p.textContent('#nomeB'), 'Take 3');
+    await p.click('#serie button >> nth=0');
+    assert.equal(await p.textContent('#nomeB'), 'Take 2');
+    await p.waitForFunction((n) => document.querySelectorAll('#regioes li').length === n, antes);
+    assert.match(await p.textContent('#regioes li >> nth=0'), /A garrafa saiu da mesa/);
+
+    await p.click('#conferencia label >> nth=0');
+    await p.fill('#textoItem', 'Relógio do ator'); await p.click('#novoItem button >> nth=0');
+    await p.waitForFunction(() => /Relógio do ator/.test(document.querySelector('#conferencia').textContent));
+    const baixa = p.waitForEvent('download');
+    await p.click('#relatorio');
+    let pdf = Buffer.alloc(0); for await (const c of await (await baixa).createReadStream()) pdf = Buffer.concat([pdf, c]);
+    const texto = pdf.toString('latin1');
+    assert.match(texto, /^%PDF-1\.4/); assert.match(texto, /A garrafa saiu da mesa/); assert.match(texto, /Conferidos: 1 de 6/);
+    await p.click('#salvar');
+    const proj = JSON.parse(await p.evaluate(() => localStorage.getItem('lumiere:projeto'))), salvo = proj.extras.continuidade[proj.comparacoes[0].id];
+    assert.equal(salvo.take, 2); assert.ok(salvo.diferencas.some((d) => d.situacao === 'erro' && d.nota === 'A garrafa saiu da mesa'));
+
+    await p.click('#marcarArea');
+    const q = await p.locator('#tela').boundingBox();
+    await p.mouse.move(q.x + 2, q.y + 2); await p.mouse.down(); await p.mouse.move(q.x + q.width - 2, q.y + q.height - 2, { steps: 4 }); await p.mouse.up();
+    await p.waitForFunction(() => document.querySelectorAll('#regioes li').length === 0);
+    await p.click('#limparAreas');
+    await p.waitForFunction((n) => document.querySelectorAll('#regioes li').length === n, antes);
+    assert.deepEqual(erros, []);
+  } finally { await b.close(); servidor.close(); }
+});

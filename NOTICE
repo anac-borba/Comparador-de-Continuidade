@@ -1,0 +1,4 @@
+modelos/pessoas.bin é uma conversão do modelo Selfie Segmentation, do MediaPipe,
+Copyright The MediaPipe Authors, distribuído sob a licença Apache 2.0
+(https://www.apache.org/licenses/LICENSE-2.0). A conversão é feita por
+ferramentas/converter_pessoas.py e muda só o formato do arquivo.
