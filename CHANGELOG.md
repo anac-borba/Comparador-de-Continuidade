@@ -2,6 +2,11 @@
 
 Todas as versões do projeto, da mais nova para a mais antiga.
 
+## 2.7.0 — 2027-01-01
+
+- **Câmera ao vivo.** O take 1 fica por cima da imagem da câmera, transparente, em contorno ou alternando, para pôr ator, objeto e tripé de volta no lugar antes de gravar. A ferramenta avisa para que lado mover a câmera. Nada é gravado nem enviado.
+- Correção: o site guardado para uso sem internet agora se renova com qualquer arquivo que mude, não só com o código.
+
 ## 2.6.0 — 2027-01-01
 
 - Quem recebe o link da ferramenta no LinkedIn ou no WhatsApp vê uma imagem dela.

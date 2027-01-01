@@ -17,6 +17,10 @@ A film tool that compares two takes of the same shot and points out what changed
 
 Part of **[The Lumière project](https://anac-borba.github.io/en/projeto-lumiere/)**: the four tools share a `.lumiere` project file and the [cor-cinema](https://github.com/anac-borba/Gerador-de-LUT/tree/main/pacote) color library. Portuguese and English interface, light and dark mode, works offline. Written in TypeScript.
 
+## New in 2.7
+
+- **Live camera.** Take 1 sits over the camera image, transparent, as an outline or alternating, so actor, props and tripod go back in place before rolling. The tool says which way to move the camera. Nothing is recorded or uploaded.
+
 ## New in 2.0
 
 - **Video takes.** Pick a frame from each take, or scan both videos at 8 points and see where the differences are.

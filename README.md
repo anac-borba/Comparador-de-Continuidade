@@ -19,6 +19,10 @@ Os projetos das quatro ferramentas ficam na **[central do Lumière](https://anac
 
 Faz parte do **[Projeto Lumière](https://anac-borba.github.io/projeto-lumiere/)**: as quatro ferramentas compartilham um arquivo de projeto `.lumiere` e a biblioteca de cor [cor-cinema](https://github.com/anac-borba/Gerador-de-LUT/tree/main/pacote). Interface em português e inglês, modo claro e escuro, funciona offline. Código em TypeScript.
 
+## Novo na versão 2.7
+
+- **Câmera ao vivo.** O take 1 fica por cima da imagem da câmera, transparente, em contorno ou alternando, para pôr ator, objeto e tripé de volta no lugar antes de gravar. A ferramenta avisa para que lado mover a câmera. Nada é gravado nem enviado.
+
 ## Novo na versão 2.0
 
 - **Takes em vídeo.** Escolha o quadro de cada take ou varra os dois vídeos em 8 pontos e veja onde estão as diferenças.
