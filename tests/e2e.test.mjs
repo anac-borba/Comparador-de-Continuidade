@@ -93,7 +93,7 @@ test('câmera ao vivo: captura os dois takes, compara, desliga a câmera e avisa
     await p.goto(endereco);
     await p.waitForSelector('html[data-pronto]');
     await p.click('#abrirCamera');
-    await p.waitForSelector('#capturar:enabled');
+    await p.waitForSelector('#capturar:enabled').catch(async (e) => { throw new Error(`${e.message}\n${JSON.stringify(await p.evaluate(() => { const v = document.getElementById('camera'), f = v.srcObject?.getTracks()[0]; return { pronto: v.readyState, parado: v.paused, largura: v.videoWidth, aberta: !document.getElementById('aoVivo').hidden, faixa: f && [f.readyState, f.muted], aviso: document.querySelector('.lm-aviso')?.textContent }; }))} ${erros}`); });
     assert.equal(await p.textContent('#capturar'), 'Capturar o take 1');
     assert.ok(!(await p.isVisible('#sobreposto')));
     await p.click('#capturar');
