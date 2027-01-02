@@ -1,6 +1,7 @@
 import { comparar } from '../src/continuidade';
 import { readFileSync } from 'node:fs';
 import { lerRede } from '../src/rede';
+import { alinhar, endireitar } from '../src/alinhamento';
 import { acharPessoas, recortes } from '../src/pessoas';
 import { aconselhar, encaixar, niveis } from '../src/guia';
 import test from 'node:test';
@@ -137,4 +138,26 @@ test('a rede acha a pessoa do quadro de exemplo e deixa o cenário de fora', asy
   assert.ok(media(18, 28, 25, 42) > 0.9, 'corpo');
   assert.ok(media(50, 4, 62, 40) < 0.1, 'fundo');
   assert.ok(recortes(1600, 900).every(([x, y, l]) => x >= 0 && y >= 0 && x + l <= 1600.01 && y + l <= 900.01));
+});
+
+test('câmera na mão: gira, aproxima e anda, e só a mudança de verdade aparece', () => {
+  const W = 480, H = 270, cena = (x: number, y: number, mudou: boolean) => {
+    const sorte = (i: number, j: number) => { const v = Math.sin(i * 127.1 + j * 311.7) * 43758.5; return v - Math.floor(v); };
+    const i = Math.floor(x / 22), j = Math.floor(y / 22), f = x / 22 - i, g = y / 22 - j, v = (sorte(i, j) * (1 - f) + sorte(i + 1, j) * f) * (1 - g) + (sorte(i, j + 1) * (1 - f) + sorte(i + 1, j + 1) * f) * g, c = [40 + 170 * v, 50 + 130 * v, 60 + 90 * v];
+    if (x > 120 && x < 170 && y > 60 && y < 130) return [200, 190, 60];
+    return mudou && Math.hypot(x - 300, y - 160) < 24 ? [30, 60, 220] : c;
+  };
+  const quadro = (mao: boolean) => { const data = new Uint8ClampedArray(W * H * 4); for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const u = x - W / 2, v = y - H / 2, g = 0.04, e = 1.05, X = mao ? (u * Math.cos(g) - v * Math.sin(g)) / e + W / 2 - 42 : x, Y = mao ? (u * Math.sin(g) + v * Math.cos(g)) / e + H / 2 + 18 : y; data.set([...cena(X, Y, mao), 255], (y * W + x) * 4); } return { width: W, height: H, data }; };
+  const a = quadro(false), b = quadro(true), campo = alinhar(a, b);
+  assert.ok(campo && Math.abs(campo.camera - 46) < 12, String(campo?.camera));
+  const r = comparar(a, { width: W, height: H, data: endireitar(b, campo!, W, H) }, { endireitado: campo!.camera });
+  assert.equal(r.regioes.length, 1, JSON.stringify(r.regioes));
+  const q = r.regioes[0];
+  assert.ok(Math.hypot(q.x + q.w / 2 - 300, q.y + q.h / 2 - 160) < 8);
+  assert.ok(r.achados.some((x) => x.codigo === 'camera'));
+});
+
+test('câmera parada não passa pelo alinhamento em perspectiva', () => {
+  const W = 480, H = 270, data = new Uint8ClampedArray(W * H * 4).map((_, i) => { const k = i >> 2, x = k % W, y = (k / W) | 0; return i % 4 === 3 ? 255 : 120 + 60 * Math.sin(x / 9) * Math.cos(y / 11); });
+  assert.equal(alinhar({ width: W, height: H, data }, { width: W, height: H, data }), null);
 });

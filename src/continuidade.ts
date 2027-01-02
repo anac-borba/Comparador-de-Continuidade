@@ -83,14 +83,21 @@ export function desfocar(m, w, h, r) {
   return out;
 }
 
-export function comparar(imgA: ImagemRGBA, imgB: ImagemRGBA, opcoes?: { limiar?: number; areaMinima?: number; raio?: number; /** Onde há gente em cada take, em grades de mesma proporção que a imagem. */ pessoas?: { a: Float32Array; b: Float32Array; w: number; h: number }; /** Partes do quadro que não contam, de 0 a 1. */ ignorar?: Area[] }) {
+export function comparar(imgA: ImagemRGBA, imgB: ImagemRGBA, opcoes?: { limiar?: number; areaMinima?: number; raio?: number; /** Onde há gente em cada take, em grades de mesma proporção que a imagem. */ pessoas?: { a: Float32Array; b: Float32Array; w: number; h: number }; /** Partes do quadro que não contam, de 0 a 1. */ ignorar?: Area[]; /** O take 2 já foi posto na posição de câmera do take 1, que andou estes pixels. Onde ele é transparente, não há o que comparar. */ endireitado?: number }) {
   const op = Object.assign({ limiar: 11, areaMinima: 0.002, raio: 16 }, opcoes || {});
   const la = paraLab(imgA, Math.min(LARGURA_TRABALHO, imgA.width));
   const lb = paraLab(imgB, la.w);
   const w = la.w, h = Math.min(la.h, lb.h);
 
-  const fora = (k: number) => { const x = ((k % w) + 0.5) / w, y = (((k / w) | 0) + 0.5) / h; return !!op.ignorar?.some((r) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h); };
-  const { dx, dy } = estimarDeslocamento(bordas(la), bordas(lb), w, h, op.raio, fora);
+  const reto = op.endireitado !== undefined, vazio = new Uint8Array(w * h);
+  if (reto) {
+    const cru = new Float32Array(w * h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) cru[y * w + x] = imgB.data[(Math.min(imgB.height - 1, Math.floor((y + 0.5) * lb.escala)) * imgB.width + Math.floor((x + 0.5) * lb.escala)) * 4 + 3] < 128 ? 1 : 0;
+    const largo = desfocar(cru, w, h, 5);
+    for (let k = 0; k < w * h; k++) vazio[k] = largo[k] > 0 ? 1 : 0;
+  }
+  const fora = (k: number) => { if (vazio[k]) return true; const x = ((k % w) + 0.5) / w, y = (((k / w) | 0) + 0.5) / h; return !!op.ignorar?.some((r) => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h); };
+  const { dx, dy } = reto ? { dx: 0, dy: 0 } : estimarDeslocamento(bordas(la), bordas(lb), w, h, op.raio, fora);
   const m = Math.max(Math.abs(dx), Math.abs(dy)) + 2;
 
   const luz = (ka: number, kb: number) => Math.min(1, Math.max(la.L[ka], lb.L[kb]) / PRETO);
@@ -116,6 +123,16 @@ export function comparar(imgA: ImagemRGBA, imgB: ImagemRGBA, opcoes?: { limiar?:
       const p = luz(ka, kb);
       mapa[ka] = Math.hypot(lb.L[kb] - la.L[ka] - g.L * p, lb.A[kb] - la.A[ka] - g.a * p, lb.B[kb] - la.B[ka] - g.b * p);
     }
+  if (reto) {
+    const F = 2, menor = new Float32Array(w * h);
+    for (let y = m; y < h - m; y++) for (let x = m; x < w - m; x++) {
+      const k = y * w + x, medir = (i: number, j: number) => { const p = luz(i, j); return Math.hypot(lb.L[j] - la.L[i] - g.L * p, lb.A[j] - la.A[i] - g.a * p, lb.B[j] - la.B[i] - g.b * p); };
+      let ida = mapa[k], volta = mapa[k];
+      for (let j = -F; j <= F; j++) for (let i = -F; i <= F; i++) { const q = k + j * w + i; if (q < 0 || q >= w * h) continue; ida = Math.min(ida, medir(k, q)); volta = Math.min(volta, medir(q, k)); }
+      menor[k] = vazio[k] ? 0 : Math.max(ida, volta);
+    }
+    mapa.set(menor);
+  }
   const suave = desfocar(mapa, w, h, 2);
 
   let mascara = new Uint8Array(w * h);
@@ -179,7 +196,7 @@ export function comparar(imgA: ImagemRGBA, imgB: ImagemRGBA, opcoes?: { limiar?:
   regioes.sort((p, q) => ordem[p.gravidade!] - ordem[q.gravidade!] || q.area * q.deltaE - p.area * p.deltaE);
 
   const achados: Achado[] = [];
-  const px = Math.hypot(dx, dy) * la.escala;
+  const px = op.endireitado ?? Math.hypot(dx, dy) * la.escala;
   if (px >= 2) achados.push({ codigo: 'camera', valor: Math.round(px) });
   if (Math.abs(g.L) >= 3) achados.push({ codigo: g.L > 0 ? 'mais-clara' : 'mais-escura', valor: +g.L.toFixed(1) });
   if (Math.abs(g.b) >= 3) achados.push({ codigo: g.b > 0 ? 'mais-quente' : 'mais-fria', valor: +g.b.toFixed(1) });

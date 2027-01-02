@@ -2,12 +2,13 @@ import { addToProject, novoId, type Projeto } from 'cor-cinema';
 import { esc, imagem, iniciar, t, idiomaAtual, avisar, baixar, obterProjeto, atualizarProjeto, aoMudarProjeto, planoDoEndereco } from '../lumiere-ui/ui';
 import { criarTour } from '../lumiere-ui/tour';
 import { comparar, type Area, type Regiao, type Achado } from './continuidade';
+import { alinhar, endireitar } from './alinhamento';
 import { gerarPdf, dataUrlParaBytes, type QuadroPdf } from './pdf';
 import { criarAoVivo } from './aovivo';
 import { TEXTOS } from './textos';
 
 type Lado = 'A' | 'B';
-interface Take { canvas: HTMLCanvasElement; dados: ImageData; video?: HTMLVideoElement; nome: string; total?: number; gente?: Promise<Float32Array | null>; marcas?: Map<string, Marca>; alinhado?: { fonte: ImageData; largura: number; take: Take } }
+interface Take { canvas: HTMLCanvasElement; dados: ImageData; video?: HTMLVideoElement; nome: string; total?: number; gente?: Promise<Float32Array | null>; marcas?: Map<string, Marca>; /** Quantos pixels a câmera andou, quando o take foi endireitado. */ camera?: number; alinhado?: { fonte: ImageData; base: ImageData; take: Take } }
 interface Marca { situacao: '' | 'erro' | 'proposital' | 'ignorar'; nota: string }
 interface ItemConferencia { texto: string; ok: boolean }
 type Resultado = ReturnType<typeof comparar>;
@@ -151,21 +152,23 @@ async function trocarTempo(lado: Lado) {
   if (takes.A && takes.B) analisar();
 }
 
+/** O take 2 no tamanho do take 1 e, se a câmera mudou de lugar, também na posição dela. */
 function alinharB(A: Take, B: Take): Take {
-  if (B.canvas.width === A.canvas.width) return B;
-  const cv = document.createElement('canvas');
-  cv.width = A.canvas.width; cv.height = Math.round(B.canvas.height * (A.canvas.width / B.canvas.width));
-  const g = cv.getContext('2d', { willReadFrequently: true })!;
-  g.drawImage(B.canvas, 0, 0, cv.width, cv.height);
-  return { canvas: cv, dados: g.getImageData(0, 0, cv.width, cv.height), nome: B.nome };
+  const largura = A.canvas.width, campo = alinhar(A.dados, B.dados);
+  if (!campo && B.canvas.width === largura) return B;
+  const cv = document.createElement('canvas'), g = cv.getContext('2d', { willReadFrequently: true })!;
+  cv.width = largura; cv.height = campo ? A.canvas.height : Math.round(B.canvas.height * (largura / B.canvas.width));
+  if (campo) g.putImageData(new ImageData(endireitar(B.dados, campo, cv.width, cv.height), cv.width, cv.height), 0, 0);
+  else g.drawImage(B.canvas, 0, 0, cv.width, cv.height);
+  return { canvas: cv, dados: g.getImageData(0, 0, cv.width, cv.height), nome: B.nome, ...(campo ? { camera: (campo.camera * largura) / campo.w } : {}) };
 }
 
 function analisar() {
   const { A, B } = takes;
   if (!A || !B) return;
-  if (B.alinhado?.fonte !== B.dados || B.alinhado.largura !== A.canvas.width) B.alinhado = { fonte: B.dados, largura: A.canvas.width, take: { ...alinharB(A, B), gente: undefined } };
+  if (B.alinhado?.fonte !== B.dados || B.alinhado.base !== A.dados) B.alinhado = { fonte: B.dados, base: A.dados, take: { ...alinharB(A, B), gente: undefined } };
   takes.Bn = B.alinhado.take;
-  resultado = comparar(A.dados, takes.Bn.dados, { ignorar: areas });
+  resultado = comparar(A.dados, takes.Bn.dados, { ignorar: areas, endireitado: takes.Bn.camera });
   selecionada = -1;
   ($('visor').querySelector('.vazio') as HTMLElement).hidden = true;
   $('tela').hidden = false;
@@ -183,7 +186,7 @@ async function separarPessoas(A: Take, B: Take) {
   const [a, b] = await Promise.all([gente(A), gente(B)]);
   if (meu !== pedidoPessoas) return;
   if (a && b && resultado) {
-    resultado = comparar(A.dados, B.dados, { ignorar: areas, pessoas: { a, b, w: GRADE, h: Math.round((GRADE * A.dados.height) / A.dados.width) } });
+    resultado = comparar(A.dados, B.dados, { ignorar: areas, endireitado: B.camera, pessoas: { a, b, w: GRADE, h: Math.round((GRADE * A.dados.height) / A.dados.width) } });
     selecionada = -1;
     contar(); desenharLista(); desenhar();
   }
@@ -284,7 +287,7 @@ async function varrer() {
     const f = (i + 0.5) / PONTOS;
     await buscar(a, f * a.duration); const qa = capturar(a, a.videoWidth, a.videoHeight);
     await buscar(b, f * b.duration); const qb = capturar(b, b.videoWidth, b.videoHeight);
-    const r = comparar(qa.dados, alinharB({ ...qa, nome: '' }, { ...qb, nome: '' }).dados);
+    const reto = alinharB({ ...qa, nome: '' }, { ...qb, nome: '' }), r = comparar(qa.dados, reto.dados, { endireitado: reto.camera });
     resultados.push({ fa: f * a.duration, fb: f * b.duration, peso: r.regioes.reduce((s, x) => s + x.area * x.deltaE, 0), n: r.regioes.length });
   }
   const max = Math.max(0.5, ...resultados.map((r) => r.peso));

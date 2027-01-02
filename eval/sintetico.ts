@@ -1,4 +1,5 @@
 import { writeFileSync } from 'node:fs';
+import { alinhar, endireitar } from '../src/alinhamento.ts';
 import { comparar, type TipoDiferenca } from '../src/continuidade.ts';
 
 const W = 480, H = 270, N = Number(process.argv[2] ?? 300);
@@ -62,7 +63,8 @@ for (let n = 0; n < N; n++) {
   }
   const camera = rnd() < 0.3, luz = rnd() < 0.2;
   const desloc: [number, number] = camera ? [Math.round(entre(4, 12)) * (rnd() < 0.5 ? -1 : 1), Math.round(entre(0, 6))] : [0, 0];
-  const r = comparar(pintar(fundo, objs, [0, 0], 1, n + 1), pintar(fundo, objsB, desloc, luz ? 1.18 : 1, n + 1000));
+  const a = pintar(fundo, objs, [0, 0], 1, n + 1), b = pintar(fundo, objsB, desloc, luz ? 1.18 : 1, n + 1000), campo = alinhar(a, b);
+  const r = campo ? comparar(a, { ...b, data: endireitar(b, campo, W, H) }, { endireitado: campo.camera }) : comparar(a, b);
   if (camera) { comCamera++; if (r.achados.some((a) => a.codigo === 'camera')) cameraVista++; } else { semCamera++; if (r.achados.some((a) => a.codigo === 'camera')) cameraFalsa++; }
   if (luz) { comLuz++; if (r.achados.some((a) => a.codigo === 'mais-clara')) luzVista++; }
   verdadeiros += mudancas.length; detectados += r.regioes.length;

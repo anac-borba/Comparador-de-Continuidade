@@ -3,9 +3,9 @@ Conjunto sintético: 300 pares de takes com fundo texturizado, de 3 a 6 objetos,
 | Medida | Resultado |
 |---|---|
 | Revocação (mudanças encontradas) | **94%** (285 de 302) |
-| Precisão (apontamentos corretos) | **86%** (285 de 333) |
+| Precisão (apontamentos corretos) | **85%** (285 de 334) |
 | Tipo certo, entre as encontradas | **83%** |
-| Câmera que mudou de posição | **100%** detectada, 0% de alarme falso |
+| Câmera que mudou de posição | **100%** detectada, 1% de alarme falso |
 | Exposição diferente | **100%** detectada |
 
 | Tipo de mudança | Casos | Encontradas |

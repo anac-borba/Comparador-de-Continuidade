@@ -2,6 +2,12 @@
 
 Todas as versões do projeto, da mais nova para a mais antiga.
 
+## 2.9.0 — 2027-01-02
+
+- **Câmera na mão.** O take 2 é posto na posição de câmera do take 1, com giro, perspectiva e a diferença entre o que está perto e o que está longe. Antes, só um deslocamento de poucos pixels era corrigido.
+- Medido em vídeo gravado de verdade: em 60 pares com câmera na mão, as mudanças encontradas passaram de 60% para 98%, e os objetos apontados sem ter mudado caíram de 5,6 para 0,3 por par. Veja `eval/mao.md`.
+- O que o take 2 não filmou fica de fora da comparação.
+
 ## 2.8.0 — 2027-01-01
 
 - **Pessoas separadas dos objetos.** Uma rede neural que roda no navegador acha as pessoas, e a mudança na posição de um ator deixa de se misturar com a de um objeto.

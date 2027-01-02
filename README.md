@@ -35,7 +35,8 @@ Faz parte do **[Projeto Lumière](https://anac-borba.github.io/projeto-lumiere/)
 ## Novo na versão 2.0
 
 - **Takes em vídeo.** Escolha o quadro de cada take ou varra os dois vídeos em 8 pontos e veja onde estão as diferenças.
-- **Precisão medida.** Num conjunto sintético de 300 pares com mudanças conhecidas, encontra **94%** das mudanças e **86%** dos apontamentos estão certos; a câmera fora da marca é detectada em 100% dos casos, sem alarme falso. Resultado completo em [`eval/sintetico.md`](eval/sintetico.md) (`npm run sintetico`). Falta medir com takes gravados de verdade: o roteiro está em [`eval/GRAVACAO.md`](eval/GRAVACAO.md).
+- **Precisão medida.** Num conjunto sintético de 300 pares com mudanças conhecidas, encontra **94%** das mudanças e **85%** dos apontamentos estão certos; a câmera fora da marca é detectada em 100% dos casos, sem alarme falso. Resultado completo em [`eval/sintetico.md`](eval/sintetico.md) (`npm run sintetico`). Falta medir com takes gravados de verdade: o roteiro está em [`eval/GRAVACAO.md`](eval/GRAVACAO.md).
+- **Medido em vídeo gravado.** Em 60 pares de quadros filmados com câmera na mão, com uma mudança posta por computador em cada um, encontra **98%** delas, com 0,3 objeto apontado por engano em cada par. Resultado em [`eval/mao.md`](eval/mao.md). Os vídeos mostram visitantes de um museu e não são publicados. Falta medir com dois takes da mesma cena.
 - **Projeto Lumière.** Salva os takes e as diferenças no projeto e usa quadros das outras ferramentas como take.
 
 ## O que ela encontra
@@ -58,7 +59,7 @@ flowchart LR
 O algoritmo está em [`src/continuidade.ts`](src/continuidade.ts), sem bibliotecas:
 
 1. **Redução e Lab.** As duas imagens são reduzidas para 480 px de largura e convertidas para o espaço de cor Lab, em que distâncias correspondem melhor à percepção humana.
-2. **Alinhamento.** O deslocamento da câmera é estimado comparando mapas de bordas, que não mudam com a luz, em todas as translações possíveis dentro de um raio.
+2. **Alinhamento.** O deslocamento da câmera é estimado comparando mapas de bordas, que não mudam com a luz, em todas as translações possíveis dentro de um raio. Quando a câmera girou, chegou perto ou andou mais do que isso, pontos da cena são seguidos de um take ao outro e o take 2 é redesenhado da posição do take 1, com perspectiva e paralaxe.
 3. **Diferença global.** A mediana da diferença de L, a e b separa o que mudou na imagem toda (exposição, temperatura de cor) do que mudou em um lugar só.
 4. **Diferença local.** O ΔE de cada pixel, já descontada a diferença global, é suavizado, limiarizado e dividido em regiões conectadas.
 5. **Classificação.** Contornos que só existem no take 2 indicam que algo apareceu, contornos que só existem no take 1 indicam que algo sumiu; sem contornos novos, a região é uma mudança de cor ou de brilho.

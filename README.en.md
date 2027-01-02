@@ -33,7 +33,8 @@ Part of **[The Lumière project](https://anac-borba.github.io/en/projeto-lumiere
 ## New in 2.0
 
 - **Video takes.** Pick a frame from each take, or scan both videos at 8 points and see where the differences are.
-- **Measured accuracy.** On a synthetic set of 300 pairs with known changes, it finds **94%** of the changes and **86%** of its flags are correct; a moved camera is detected in 100% of cases with no false alarms. Full results in [`eval/sintetico.md`](eval/sintetico.md) (`npm run sintetico`).
+- **Measured accuracy.** On a synthetic set of 300 pairs with known changes, it finds **94%** of the changes and **85%** of its flags are correct; a moved camera is detected in 100% of cases with no false alarms. Full results in [`eval/sintetico.md`](eval/sintetico.md) (`npm run sintetico`).
+- **Measured on recorded video.** On 60 frame pairs shot handheld, with one computer-made change in each, it finds **98%** of them, with 0.3 objects flagged by mistake per pair. Results in [`eval/mao.md`](eval/mao.md). The videos show museum visitors and are not published. Two takes of the same scene still need to be measured.
 - **Lumière project.** Saves the takes and differences to the project and uses frames from the other tools as takes.
 
 ## What it finds
